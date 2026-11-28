@@ -11,6 +11,7 @@ run_worker_first = ["/api/*", "/config.js"]
 
 [vars]
 # Públicas. Se completan cuando exista el proyecto de Supabase.
+TELEGRAM_BOT = "LaArenaQuitoBot"
 SUPABASE_URL = "https://loqehimhonmthrislazu.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_fk8EzcA_afARnzZgotMLzw_9NST2Gjd"
 
