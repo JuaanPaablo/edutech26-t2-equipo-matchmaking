@@ -143,13 +143,14 @@
 .pt-piso{position:absolute;left:50%;bottom:4px;width:min(900px,90%);height:40px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--tinta) 14%,transparent),transparent);z-index:0}
 
 .pt-pie{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;width:100%;max-width:1240px;margin:0 auto;padding:10px 24px 16px;font-size:12px;color:var(--tinta-2)}
+@media (max-height:820px) and (min-width:861px){.pt-a{--s:clamp(130px,min(29vh,20vw),380px)}.pt-main{padding-top:clamp(12px,4vh,40px)}}
 @media (max-width:860px){
   .pt-a.lejos{display:none}
   .pt-a{--s:clamp(140px,40vw,240px)}
   .pt-elenco{padding-top:24px}
   .pt-pie{justify-content:center;text-align:center}
 }
-@media (max-width:520px){.pt-a[style*="--d:3"]{display:none}.pt-a{--s:50vw}}
+@media (max-width:520px){.pt-a[style*="--d:3"]{display:none}.pt-a{--s:60vw}}
 @media (prefers-reduced-motion:reduce){#loginArena *{animation:none!important;opacity:1!important}}`;
     document.head.appendChild(st); document.body.appendChild(c);
     const ok = c.querySelector('#laOk'), chk = c.querySelector('#laConsent'), msg = c.querySelector('#laMsg');
