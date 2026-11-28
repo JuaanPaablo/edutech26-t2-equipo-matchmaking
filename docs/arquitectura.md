@@ -54,6 +54,17 @@ Patrón inspirado en "Pip" (Stanford CS193V), reimplementado sin copiar código 
 - Las preguntas de duelo están en un banco privado (ver [data/README.md](../data/README.md)).
 - El puntaje premia la calidad de la explicación (por qué), no solo el acierto.
 
+## Arranque y sesión (producción)
+
+Lo hace `src/web/prod.js`, que solo actúa cuando la página la sirve el Worker de Cloudflare.
+
+- **Sin sesión guardada:** se muestra la portada («¿Sabes lo suficiente para enseñarlo?») con el botón de Google.
+- **Con sesión guardada** (o al volver de Google con `?code=`): en vez de la portada se muestra «Entrando a tu cuenta…» hasta que se confirma la sesión y cargan el perfil y los aprendices. Si en 10 s no se confirma, aparece la portada.
+- **La app arranca una sola vez** (`alEntrar` con candado), aunque `onAuthStateChange` y `getSession` lleguen casi juntos.
+- **supabase-js 2.49.4** se sirve desde el mismo dominio (`src/web/vendor/supabase/`), con jsdelivr como respaldo.
+
+*Por qué (28/11/2026):* al recargar con la sesión iniciada, la portada quedaba encima varios segundos mientras cargaba todo en cadena y la app parecía congelada; después se redibujaba dos veces. Medido con una traza de Chrome: no había bloqueo del procesador (tarea más larga, 71 ms), era la espera de red.
+
 ## Decisiones técnicas abiertas
 
 - [ ] Stack (frontend, backend, base de datos). `.env.example` asume Postgres/Supabase como ejemplo.
