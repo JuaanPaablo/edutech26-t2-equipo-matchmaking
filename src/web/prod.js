@@ -55,6 +55,10 @@
     if (ruta === '/mascota-token') return api('token', { aprendiz_id: idDe(body.mascota), tema: body.tema, minutos: body.minutos });
     if (ruta === '/mascota-turno') return api('turno', { tema: body.tema, a: lado(body.a), b: lado(body.b), turnos: body.turnos, lado: body.lado, susurro: body.susurro, arena: body.arena });
     if (ruta === '/mascota-juez') return api('juez', { tema: body.tema, a: lado(body.a), b: lado(body.b), turnos: body.turnos, arena: body.arena });
+    // Entrenar por chat (en la app, Telegram, WhatsApp): todo pasa por el Worker y queda en Supabase
+    if (ruta === '/mascota-chat-vincular') return api('chat-vincular', { aprendiz_id: idDe(body.mascota), tema: body.tema });
+    if (ruta === '/mascota-chat-estado') return api('chat-estado', { codigo: body.codigo, desde: body.desde });
+    if (ruta === '/mascota-chat') return api('chat', { codigo: body.codigo, texto: body.texto });
     return { error: 'Ruta no disponible en producción: ' + ruta };
   };
 

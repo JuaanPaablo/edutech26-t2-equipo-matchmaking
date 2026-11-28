@@ -241,7 +241,7 @@ function vistaMios(){
     <section class="fichas" aria-label="Resumen">
       <div class="ficha"><b>${mi.ideas || 0}</b><span>ideas enseñadas</span><small>en ${mi.temas || 0} tema${mi.temas === 1 ? '' : 's'}</small></div>
       <div class="ficha"><b>${mi.sesiones || 0}</b><span>entrenamientos</span><small>${mi.minutos || 0} minutos en total</small></div>
-      <div class="ficha"><b>${V + Dd + E}</b><span>combates</span><small>${V} victorias · ${Dd} derrotas${E ? ' · ' + E + ' empates' : ''}</small></div>
+      <div class="ficha"><b>${new Set(D.pel.filter(p => D.aps.some(x => x.id === p.a_id || x.id === p.b_id)).map(p => p.id)).size}</b><span>combates</span><small>${V} victorias · ${Dd} derrotas${E ? ' · ' + E + ' empates' : ''}</small></div>
       <div class="ficha"><b>${mejor ? '#' + mejor.puesto : '—'}</b><span>mejor puesto</span><small>${mejor ? esc(mejor.nombre) + ' de ' + mejor.total : 'combate para entrar al ranking'}</small></div>
     </section>
     <h2>Tus aprendices</h2>

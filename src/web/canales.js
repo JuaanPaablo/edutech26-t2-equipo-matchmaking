@@ -6,8 +6,9 @@
    Si el canal no está configurado (sin bot o sin número), se puede probar el chat aquí mismo. */
 (function(){
   const $ = s => document.querySelector(s);
-  const NOMBRE = {voz:'Hablando aquí', telegram:'Telegram', whatsapp:'WhatsApp'};
+  const NOMBRE = {voz:'Hablando aquí', app:'Chat', telegram:'Telegram', whatsapp:'WhatsApp'};
   const ICONO = {
+    app: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg>',
     voz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
     telegram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 4 3 11l6 2.5M21 4l-3 16-9-6.5M21 4 9 13.5V19l3-3.2"/></svg>',
     whatsapp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z"/><path d="M9 9.5c.3 2.2 2.3 4.4 5 5l1.2-1.3-1.8-1-.8.6c-.9-.4-1.7-1.2-2-2l.6-.8-1-1.8z" fill="currentColor" stroke="none"/></svg>'
@@ -15,7 +16,7 @@
   let via = 'voz';
   try { via = localStorage.getItem('arena-via') || 'voz'; } catch(e) {}
   let vinculo = null;      // {codigo, canales, mascota, tema, alumno}
-  let sondeo = null, visto = 0, ideas = 0, espejo = false, simulado = false;
+  let tick = null, sondeo = null, visto = 0, ideas = 0, espejo = false, simulado = false;
 
   function enlaces(v){
     const c = v.canales || {}, cod = v.codigo;
@@ -33,7 +34,7 @@
   function pintarVia(){
     const caja = $('#via'); if (!caja) return;
     caja.innerHTML = '';
-    ['voz','telegram','whatsapp'].forEach(k => {
+    ['voz','app','telegram','whatsapp'].forEach(k => {
       const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === via);
       b.innerHTML = ICONO[k] + '<span>' + NOMBRE[k] + '</span>';
       b.onclick = () => { if (k === via) return; via = k; try { localStorage.setItem('arena-via', k); } catch(e) {} pintarPaso(); };
@@ -44,8 +45,8 @@
   function pintarPaso(){
     pintarVia();
     const chat = via !== 'voz';
-    $('#paso4 h2').textContent = chat ? `Entrénalo desde tu ${NOMBRE[via]}` : '¿Cuánto tiempo?';
-    $('#paso4 .ayuda').textContent = chat ? 'Escanea el código con la cámara de tu celular. Escríbele o mándale notas de voz: lo que aprenda llega aquí.' : 'Al terminar, tu aprendiz se despide y queda listo para la Arena.';
+    $('#paso4 h2').textContent = via === 'app' ? 'Entrénalo por chat' : chat ? `Entrénalo desde tu ${NOMBRE[via]}` : '¿Cuánto tiempo?';
+    $('#paso4 .ayuda').textContent = via === 'app' ? 'Escríbele aquí mismo: te va a preguntar por el problema y anota lo que le enseñes.' : chat ? 'Escanea el código con la cámara de tu celular. Escríbele o mándale notas de voz: lo que aprenda llega aquí.' : 'Al terminar, tu aprendiz se despide y queda listo para la Arena.';
     ['#tiempos', '#empezarYa'].forEach(s => $(s).classList.toggle('oculto', chat));
     const pista = $('#paso4 .pista'); if (pista) pista.classList.toggle('oculto', chat);
     $('#viaChat').classList.toggle('oculto', !chat);
@@ -60,7 +61,13 @@
     try { r = await post('/mascota-chat-vincular', {alumno: dueno(mascota), mascota, tema, personalidad: (MASCOTAS[mascota] || {}).pers}); }
     catch(e) { caja.innerHTML = '<p class="qr-aviso">No encuentro el servidor de n8n. Revisa que esté encendido.</p>'; return; }
     if (canal !== via) return;
+    if (!r || !r.codigo){ caja.innerHTML = `<p class="qr-aviso">No pude preparar el chat${r && r.error ? ': ' + r.error : ''}. Intenta otra vez en un momento.</p>`; return; }
     vinculo = {codigo: r.codigo, canales: r.canales || {}, mascota, tema, alumno: dueno(mascota)};
+    if (canal === 'app'){
+      caja.innerHTML = `<div class="qr-tarjeta sin"><div class="qr qr-vacio" aria-hidden="true">${ICONO.app}</div><div class="qr-info"><p>${mascota} te va a escribir primero. Respóndele con tus palabras, con ejemplos y el porqué.</p><button class="btn-pri" type="button" id="probarChat">Empezar el chat</button></div></div>`;
+      $('#probarChat').onclick = () => abrirEspejo(true);
+      return;
+    }
     const {tg, wa} = enlaces(vinculo); const url = canal === 'telegram' ? tg : wa;
     if (url){
       const bot = vinculo.canales.telegram_bot;
@@ -77,23 +84,24 @@
         ? 'El bot de Telegram todavía no está encendido en esta computadora (canales/telegram-puente.mjs).'
         : 'WhatsApp necesita un número de empresa verificado por Meta. Lo activamos para el piloto con los colegios.';
       caja.innerHTML = `<div class="qr-tarjeta sin"><div class="qr qr-vacio" aria-hidden="true">${ICONO[canal]}</div>
-        <div class="qr-info"><p>${falta}</p><p>Mientras tanto, prueba aquí cómo se entrena por chat: ${mascota} te escribe y tú le respondes.</p>
-        <button class="btn-pri" type="button" id="probarChat">Probar el chat aquí</button></div></div>`;
-      $('#probarChat').onclick = () => abrirEspejo(true);
+        <div class="qr-info"><p>${falta}</p><p>Mientras tanto puedes entrenarlo por chat aquí mismo.</p>
+        <button class="btn-pri" type="button" id="probarChat">Chatear aquí</button></div></div>`;
+      $('#probarChat').onclick = () => { via = 'app'; pintarVia(); abrirEspejo(true); };
     }
   }
 
   function empezarSondeo(){
     pararSondeo(); visto = 0;
-    const tic = async () => {
+    const tic = tick = async () => {
       if (!vinculo) return;
       let e; try { e = await post('/mascota-chat-estado', {codigo: vinculo.codigo, desde: visto}); } catch(_) { return; }
       if (!e || !e.ok) return;
       if (!espejo && e.conectado){ abrirEspejo(false, e); }
       if (espejo) aplicar(e);
     };
-    sondeo = setInterval(tic, 2000); tic();
+    sondeo = setInterval(tic, 3000); tic();   // 3 s: en producción el Worker permite 30 pedidos por minuto por ruta
   }
+  function empezarSondeoYa(){ /* fuerza una lectura inmediata tras enviar */ if (tick) tick(); }
   function pararSondeo(){ clearInterval(sondeo); sondeo = null; }
 
   function abrirEspejo(sim, e){
@@ -102,13 +110,14 @@
     entrarEnfoque();
     const canal = NOMBRE[via];
     chatDe(mascota).innerHTML = '';
-    $('#enfReloj').textContent = (sim ? '💻 ' : '📱 ') + canal;
+    $('#enfReloj').textContent = (via === 'app' ? '💬 ' : '📱 ') + canal;
     $('#enfoque').classList.add('por-chat');
     $('#bMute').classList.add('oculto'); $('#bTeclado').classList.add('oculto');
     $('#enfTexto').classList.toggle('oculto', !sim);
-    $('#enfTxt').placeholder = `Escríbele a ${mascota} como en ${canal}…`;
-    estado(sim ? `Prueba del chat de ${canal}` : `Conectado por ${canal}${e && e.nombre ? ' · ' + e.nombre : ''}`, true);
+    $('#enfTxt').placeholder = `Escríbele a ${mascota}…`;
+    estado(sim ? `Chat con ${mascota}` : `Conectado por ${canal}${e && e.nombre ? ' · ' + e.nombre : ''}`, true);
     if (sim){
+      setTimeout(() => $('#enfTxt').focus(), 80);
       if (!sondeo) empezarSondeo();
       enviar(`/start ${vinculo.codigo}`, true);
     }
@@ -131,8 +140,11 @@
 
   async function enviar(t, inicio){
     if (!inicio){ $('#capYo').textContent = t.slice(-110); }
-    try { await post('/mascota-chat', {canal: via, chat: 'web-' + vinculo.codigo, nombre: dueno(mascota), texto: t}); }
-    catch(_) { toast('No encuentro el servidor de n8n.'); }
+    let r;
+    try { r = await post('/mascota-chat', {canal: via, codigo: vinculo.codigo, chat: 'web-' + vinculo.codigo, nombre: dueno(mascota), texto: t}); }
+    catch(_) { r = null; }
+    if (!r || !r.respuesta) toast(r && r.error ? r.error : 'No pude enviar el mensaje. Intenta otra vez.');
+    else if (sondeo) setTimeout(() => sondeo && empezarSondeoYa(), 50);
   }
 
   function cerrarEspejo(){
