@@ -1,4 +1,4 @@
-// voz-arena.js — cada aprendiz se OYE en La Arena con su propia voz de Gemini (la misma de su entrenamiento).
+// voz-arena.js — cada aprendiz se OYE en la Arena con su propia voz de Gemini (la misma de su entrenamiento).
 // El audio lo genera n8n (POST {BASE}/mascota-voz {texto, voz} → {audio base64, mime}); la clave nunca llega al navegador.
 // Si Gemini falla (429, red, tarda), se usa la voz del navegador (speechSynthesis es-*) o silencio: el combate nunca se bloquea.
 //

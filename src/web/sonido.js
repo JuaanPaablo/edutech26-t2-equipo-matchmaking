@@ -1,4 +1,4 @@
-// Música y efectos de La Arena.
+// Música y efectos de Feynman.
 // Archivos CC0 en audio/ (ver audio/CREDITS.txt) mezclados con Web Audio: reverb por convolución
 // (respuesta al impulso sintética), compresor de "pegamento", limitador final, ducking de la música
 // bajo los efectos y capas que suben con la intensidad. Si un archivo no carga, suena la versión

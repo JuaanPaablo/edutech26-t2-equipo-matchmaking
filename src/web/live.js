@@ -73,7 +73,7 @@
     capa = document.createElement('div'); capa.className = 'live-capa'; capa.id = 'liveCapa'; capa.setAttribute('aria-label', 'Simulación de transmisión en vivo');
     capa.innerHTML = `
       <div class="lv-top">
-        <div class="lv-host"><i>🏟️</i><div><b>La Arena</b><small id="lvTema"></small></div></div>
+        <div class="lv-host"><i>🏟️</i><div><b>Feynman</b><small id="lvTema"></small></div></div>
         <div class="lv-vivo"><span class="lv-badge">EN VIVO <em id="lvReloj">00:00</em></span><span class="lv-ojos" id="lvOjos">👁 0</span></div>
       </div>
       <span class="aviso-tt lv-aviso">Simulación — no se transmite</span>
@@ -183,7 +183,7 @@
   function enRonda(){
     const t = (q('#arRonda') || {}).textContent || '';
     if (/Ronda/i.test(t)){
-      if (st.fase !== 'combate'){ st.fase = 'combate'; st.gan = null; emocion(.4, 15); comentar(`🔔 Empieza: ${nA()} vs ${nB()}`, 'La Arena', 'sistema'); }
+      if (st.fase !== 'combate'){ st.fase = 'combate'; st.gan = null; emocion(.4, 15); comentar(`🔔 Empieza: ${nA()} vs ${nB()}`, 'Feynman', 'sistema'); }
       emocion(.25, 8); decir('ronda', {ronda: t.split(' · ')[0].toLowerCase()});
     } else if (/Veredicto/i.test(t)){ st.fase = 'jueces'; emocion(.5, 20); setTimeout(() => decir('deliberan'), 700); }
     else if (/Listos/i.test(t)){ st.fase = 'previa'; st.gan = null; }
@@ -209,11 +209,11 @@
     st.fase = 'final'; emocion(1, 60);
     const m = h.match(/Gana (.+?),/); const G = m ? m[1] : null; st.gan = G;
     if (G){
-      const P = otro(G); comentar(`🏆 Veredicto: ¡gana ${G}!`, 'La Arena', 'sistema');
+      const P = otro(G); comentar(`🏆 Veredicto: ¡gana ${G}!`, 'Feynman', 'sistema');
       const extra = Math.round((st.vA + st.vB) * .25 + 30); for (let i = 0; i < extra; i++) (Math.random() < .8 ? (G === nA() ? st.vA++ : st.vB++) : (G === nA() ? st.vB++ : st.vA++)); pintarVoto();
       [300, 1100, 1900, 2800, 3800].forEach((t, i) => setTimeout(() => decir('gana', {G, P}), t + i * 80));
       setTimeout(() => regalo(null, REGALOS[4], G), 900); setTimeout(() => regalo(null, REGALOS[3], G), 2200);
-    } else { comentar('🤝 Veredicto: ¡empate!', 'La Arena', 'sistema'); [400, 1400, 2500].forEach(t => setTimeout(() => decir('empate'), t)); }
+    } else { comentar('🤝 Veredicto: ¡empate!', 'Feynman', 'sistema'); [400, 1400, 2500].forEach(t => setTimeout(() => decir('empate'), t)); }
     for (let i = 0; i < 18; i++) setTimeout(corazon, i * 90);
   }
   function enDominio(){ if (st.on && st.fase === 'combate') votar(Math.round(azar(2, 8))); }
@@ -230,7 +230,7 @@
     q('#lvTema').textContent = tema() || 'Debate en vivo';
     document.body.classList.add('modo-live'); capa.style.display = '';
     pintarOjos(); pintarLikes(); pintarVoto();
-    comentar('Bienvenidos al Live de La Arena 👋 Comenten con respeto 💚', 'La Arena', 'sistema');
+    comentar('Bienvenidos al Live de Feynman 👋 Comenten con respeto 💚', 'Feynman', 'sistema');
     setTimeout(() => decir('previa'), 900); setTimeout(() => decir('previa'), 2000);
     observar('#arRonda', enRonda, { childList: true, characterData: true, subtree: true });
     observar('#arenaEstado', enEstado, { childList: true, characterData: true, subtree: true });

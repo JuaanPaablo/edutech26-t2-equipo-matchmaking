@@ -138,11 +138,15 @@
     if (!simulado) estado(`Conectado por ${NOMBRE[via]}${e.nombre ? ' · ' + e.nombre : ''}`, true);
   }
 
+  let enviando = false;
   async function enviar(t, inicio){
     if (!inicio){ $('#capYo').textContent = t.slice(-110); }
+    // un mensaje a la vez: así el aprendiz responde en orden y no se pisa la memoria
+    enviando = true; $('#enfTxt').disabled = true; estado(`${mascota} está escribiendo…`, true); emocion('pensativo', 0);
     let r;
     try { r = await post('/mascota-chat', {canal: via, codigo: vinculo.codigo, chat: 'web-' + vinculo.codigo, nombre: dueno(mascota), texto: t}); }
     catch(_) { r = null; }
+    enviando = false; $('#enfTxt').disabled = false; $('#enfTxt').focus(); estado(`Chat con ${mascota}`, true);
     if (!r || !r.respuesta) toast(r && r.error ? r.error : 'No pude enviar el mensaje. Intenta otra vez.');
     else if (sondeo) setTimeout(() => sondeo && empezarSondeoYa(), 50);
   }
@@ -160,7 +164,7 @@
   const form = $('#enfTexto'); const subOrig = form.onsubmit;
   form.onsubmit = ev => {
     if (!espejo) return subOrig(ev);
-    ev.preventDefault(); const t = $('#enfTxt').value.trim(); if (!t) return;
+    ev.preventDefault(); const t = $('#enfTxt').value.trim(); if (!t || enviando) return;
     $('#enfTxt').value = ''; enviar(t);
   };
   const finOrig = $('#bFin').onclick;

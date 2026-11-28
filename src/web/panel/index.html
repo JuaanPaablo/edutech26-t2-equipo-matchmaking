@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mi panel · La Arena</title>
+<title>Mi panel · Feynman</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -126,7 +126,7 @@ table.rank tr.mio td{background:color-mix(in srgb,var(--girasol) 16%,var(--hoja)
 </head>
 <body>
 <header class="barra"><div class="envoltura">
-  <a class="marca" href="/" title="Ir a mis aprendices">La Arena <span>· Mi panel</span></a>
+  <a class="marca" href="/" title="Ir a mis aprendices">Feynman <span>· Mi panel</span></a>
   <nav class="pestanas" aria-label="Secciones">
     <a href="#/" id="tabMios">Mis aprendices</a>
     <a href="#/ranking" id="tabRank">Ranking</a>
@@ -249,7 +249,7 @@ function vistaMios(){
       <a class="apr" href="#/aprendiz/${a.id}" style="--c:${color(a.color)}">${cara(a)}
         <div><h3>${esc(a.nombre)}</h3><div class="meta">Nivel ${s.nivel} · Elo ${a.elo}</div>
         <div class="nums"><span><b>#${r ? r.puesto : '—'}</b> ranking</span><span><b>${s.ideas.length}</b> ideas</span><span><b>${s.v}-${s.d}${s.e ? '-' + s.e : ''}</b> récord</span></div></div>
-        ${chispa(s.elo, color(a.color))}</a>`; }).join('')}</div>` : '<div class="tarjeta vacio"><strong>Todavía no tienes aprendices</strong>Créalos en La Arena y vuelve aquí para ver su evolución.</div>'}`;
+        ${chispa(s.elo, color(a.color))}</a>`; }).join('')}</div>` : '<div class="tarjeta vacio"><strong>Todavía no tienes aprendices</strong>Créalos en Feynman y vuelve aquí para ver su evolución.</div>'}`;
 }
 
 function vistaAprendiz(id){
@@ -305,7 +305,7 @@ function vistaRanking(){
     const f = D.rank.filter(r => !q || (r.nombre + ' ' + (r.entrenador || '')).toLowerCase().includes(q.toLowerCase())).slice(0, 200);
     $('#tabla').innerHTML = f.length ? f.map(r => `<tr class="${mios.has(r.id) ? 'mio' : ''}"><td>${r.puesto}</td><td><div class="quien">${cara(r)}<div><b>${esc(r.nombre)}</b><small>${esc(r.entrenador || '')}${mios.has(r.id) ? ' · tuyo' : ''}</small></div></div></td><td class="col-oc">Nv ${r.nivel}</td><td class="col-oc">${r.victorias}-${r.derrotas}${r.empates ? '-' + r.empates : ''}</td><td>${r.elo}</td></tr>`).join('') : '<tr><td colspan="5" class="vacio">Nadie con ese nombre.</td></tr>';
   };
-  $('#app').innerHTML = `<h1>Ranking general</h1><p class="sub">Todos los aprendices de La Arena, ordenados por Elo. El Elo sube al ganar, más si el rival era fuerte.</p>
+  $('#app').innerHTML = `<h1>Ranking general</h1><p class="sub">Todos los aprendices de Feynman, ordenados por Elo. El Elo sube al ganar, más si el rival era fuerte.</p>
     <input class="buscar" id="buscar" placeholder="Buscar aprendiz o entrenador" aria-label="Buscar en el ranking">
     <table class="rank"><thead><tr><th>#</th><th>Aprendiz</th><th class="col-oc">Nivel</th><th class="col-oc">Récord</th><th style="text-align:right">Elo</th></tr></thead><tbody id="tabla"></tbody></table>`;
   pintar(''); $('#buscar').oninput = e => pintar(e.target.value);
@@ -320,10 +320,10 @@ function ruta(){
 }
 
 (async () => {
-  if (!window.ARENA || !window.supabase){ $('#app').innerHTML = '<div class="puerta"><div><strong>El panel funciona en la versión publicada de La Arena.</strong><br><a href="/">Ir a La Arena</a></div></div>'; return; }
+  if (!window.ARENA || !window.supabase){ $('#app').innerHTML = '<div class="puerta"><div><strong>El panel funciona en la versión publicada de Feynman.</strong><br><a href="/">Ir a Feynman</a></div></div>'; return; }
   sb = window.supabase.createClient(ARENA.supabaseUrl, ARENA.supabaseKey, { auth: { persistSession: true } });
   const { data } = await sb.auth.getSession();
-  if (!data.session){ $('#app').innerHTML = '<div class="puerta"><div><strong>Entra a La Arena con Google para ver tu panel.</strong><br><a href="/">Ir a La Arena</a></div></div>'; return; }
+  if (!data.session){ $('#app').innerHTML = '<div class="puerta"><div><strong>Entra a Feynman con Google para ver tu panel.</strong><br><a href="/">Ir a Feynman</a></div></div>'; return; }
   yo = data.session.user;
   try { ArenaCuenta.montar({ sesion: data.session, sb, contenedor: document.querySelector('.barra .envoltura'), enPanel: true }); } catch (e) {}
   try { RET = Object.fromEntries(Object.entries(await (await fetch('/retratos/mapa.json')).json()).map(([n, u]) => [n, u.replace(/^\.\//, '/')])); } catch (e) {}

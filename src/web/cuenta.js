@@ -1,4 +1,4 @@
-// La Arena · botón de cuenta (círculo arriba a la derecha) con foto, nombre, correo y cerrar sesión.
+// Feynman · botón de cuenta (círculo arriba a la derecha) con foto, nombre, correo y cerrar sesión.
 // Lo usan la app (prod.js) y Mi panel (/panel/). Uso:
 //   ArenaCuenta.montar({ sesion, sb, nombre, contenedor, enPanel, antesDeSalir })
 (function () {
@@ -46,7 +46,7 @@
     const w = document.createElement('div'); w.id = 'ctaCuenta';
     const av = () => foto ? `<img class="cc-av" src="${foto}" alt="" referrerpolicy="no-referrer">` : `<span class="cc-av">${iniciales}</span>`;
     const ir = enPanel
-      ? `<a class="cc-op" role="menuitem" href="/">${svg('aprendices')}Ir a La Arena</a>`
+      ? `<a class="cc-op" role="menuitem" href="/">${svg('aprendices')}Ir a Feynman</a>`
       : `<a class="cc-op" role="menuitem" href="/panel/" id="enlacePanel">${svg('panel')}Mi panel</a>`;
     w.innerHTML = `
       <button class="cc-boton" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Tu cuenta">${av()}</button>

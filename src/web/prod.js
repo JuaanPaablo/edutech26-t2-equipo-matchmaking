@@ -1,4 +1,4 @@
-// La Arena · modo producción (solo se activa cuando la página la sirve el Worker de Cloudflare,
+// Feynman · modo producción (solo se activa cuando la página la sirve el Worker de Cloudflare,
 // que define window.ARENA en /config.js). En localhost no hace nada y todo sigue como antes.
 //  - Login con Google (Supabase Auth) y consentimiento antes de usar la app
 //  - Aprendices y memoria en Supabase (tablas aprendices, lecciones; vista aprendiz_nivel), con RLS
@@ -101,7 +101,7 @@
     c.innerHTML = `
     <div class="pt-hero">
     <header class="pt-barra">
-      <span class="pt-marca">La Arena</span>
+      <span class="pt-marca">Feynman</span>
       <nav class="pt-nav"><a href="#ptComo">Cómo funciona</a><a href="#ptArenas">Arenas</a><a href="#ptPlanes">Planes</a></nav>
       <a class="pt-entrar" href="#laGoogle">Entrar</a>
     </header>
@@ -121,7 +121,15 @@
     </div>
 
     <section class="pt-sec" id="ptComo">
-      <h2>Aprender enseñando, en tres pasos</h2>
+      <p class="pt-kicker">El aprendizaje pasivo está muriendo</p>
+      <h2>Escuchar y copiar ya no alcanza.<br>Es la era del aprendizaje activo.</h2>
+      <p class="pt-lead">Con la IA, cualquiera obtiene una respuesta en segundos. Lo que vale ahora es entenderla tan bien como para explicarla y defenderla. Eso solo se logra haciendo.</p>
+      <div class="pt-datos">
+        <div><b>1,5×</b><p>Más probabilidad de reprobar en clases magistrales que en clases con aprendizaje activo.</p><a href="https://www.pnas.org/doi/10.1073/pnas.1319030111" target="_blank" rel="noopener">Freeman et al., PNAS 2014</a></div>
+        <div><b>−17 %</b><p>Peores notas en el examen para quienes practicaron con ChatGPT sin guías y luego lo perdieron: lo usaron como muleta.</p><a href="https://www.pnas.org/doi/10.1073/pnas.2422633122" target="_blank" rel="noopener">Bastani et al., PNAS 2025</a></div>
+        <div><b>Enseñar</b><p>Explicarle algo a otro obliga a ordenar las ideas y encontrar los huecos: se aprende más enseñando que releyendo.</p><a href="https://doi.org/10.1016/j.cedpsych.2013.12.002" target="_blank" rel="noopener">Fiorella y Mayer, 2014</a></div>
+      </div>
+      <h2 class="pt-h2b">Aprender enseñando, en tres pasos</h2>
       <p class="pt-lead">La IA no puede hacerte la tarea, porque eres tú quien le enseña a la IA.</p>
       <ol class="pt-pasos">
         <li><b>1</b><h3>Enséñale</h3><p>Eliges un problema real y se lo explicas por voz a tu aprendiz. No sabe nada: solo aprende lo que tú le dices.</p></li>
@@ -210,6 +218,14 @@
 .pt-sec h2{margin:0;font:800 clamp(30px,3.6vw,48px)/1.05 var(--display);letter-spacing:-.02em}
 .pt-lead{margin:12px auto 0;max-width:640px;font-size:clamp(16px,1.4vw,19px);color:var(--tinta-2);line-height:1.45}
 .pt-nota{margin:18px auto 0;font-size:13.5px;color:var(--tinta-2)}
+.pt-kicker{margin:0 0 10px;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--coral)}
+.pt-datos{margin:32px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:left}
+.pt-datos div{background:var(--hoja);border-radius:22px;padding:22px}
+.pt-datos b{display:block;font:800 40px/1 var(--display);letter-spacing:-.02em}
+.pt-datos p{margin:10px 0 12px;color:var(--tinta-2);line-height:1.45;font-size:15px}
+.pt-datos a{font-size:12.5px;color:var(--tinta-2)}
+.pt-h2b{margin-top:clamp(56px,8vh,88px)!important}
+@media (max-width:700px){.pt-datos{grid-template-columns:1fr}}
 .pt-pasos{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;text-align:left}
 .pt-pasos li{background:var(--hoja);border-radius:22px;padding:24px}
 .pt-pasos b{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--tinta);color:var(--hoja);font:800 18px var(--display)}
