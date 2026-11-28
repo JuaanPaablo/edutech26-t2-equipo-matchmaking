@@ -26,7 +26,14 @@ const n8n = async (ruta, cuerpo) => {
 };
 
 const yo = await tg('getMe');
-await tg('deleteWebhook', { drop_pending_updates: false }).catch(() => {});   // getUpdates no funciona con webhook puesto
+// En producción el bot entrega los mensajes al Worker por webhook (/tg). Este puente solo sirve en local:
+// si hay un webhook puesto, no lo quita salvo que se pida con --forzar (getUpdates no funciona con webhook).
+const wh = await tg('getWebhookInfo');
+if (wh.url && !process.argv.includes('--forzar')) {
+  console.error(`El bot ya entrega sus mensajes a ${wh.url} (producción). No arranco para no desconectarlo.\nPara usar el puente local de todos modos: node telegram-puente.mjs --forzar  (y luego vuelve a poner el webhook).`);
+  process.exit(2);
+}
+await tg('deleteWebhook', { drop_pending_updates: false }).catch(() => {});
 await n8n('mascota-chat-config', { telegram_bot: yo.username });
 console.log(`Puente listo: @${yo.username} → ${N8N}. La app ya puede mostrar el QR. Ctrl+C para parar.`);
 
