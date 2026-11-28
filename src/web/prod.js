@@ -146,11 +146,11 @@
 @media (max-height:820px) and (min-width:861px){.pt-a{--s:clamp(130px,min(29vh,20vw),380px)}.pt-main{padding-top:clamp(12px,4vh,40px)}}
 @media (max-width:860px){
   .pt-a.lejos{display:none}
-  .pt-a{--s:clamp(140px,40vw,240px)}
+  .pt-a{--s:clamp(120px,25vw,240px)}.pt-a[style*="--d:4"],.pt-a[style*="--d:5"]{display:none}.pt-elenco{align-items:center;padding-bottom:16px}.pt-piso{bottom:calc(50% - 90px)}
   .pt-elenco{padding-top:24px}
   .pt-pie{justify-content:center;text-align:center}
 }
-@media (max-width:520px){.pt-a[style*="--d:3"]{display:none}.pt-a{--s:60vw}}
+@media (max-width:520px){.pt-elenco{padding:0 4px 16px}.pt-a[style*="--d:3"]{display:none}.pt-a{--s:33vw;margin:0 calc(var(--s) * -0.08)}.pt-piso{bottom:calc(50% - 70px)}}
 @media (prefers-reduced-motion:reduce){#loginArena *{animation:none!important;opacity:1!important}}`;
     document.head.appendChild(st); document.body.appendChild(c);
     const ok = c.querySelector('#laOk'), chk = c.querySelector('#laConsent'), msg = c.querySelector('#laMsg');
@@ -174,6 +174,11 @@
     perfil = data || { display_name: (s.user.user_metadata && s.user.user_metadata.full_name) || s.user.email };
     if (!perfil.consent_at) { try { await sb.from('profiles').update({ consent_at: localStorage.getItem('arena-consent') || new Date().toISOString() }).eq('id', s.user.id); } catch (e) {} }
     await cargarAprendices();
+    if (!document.getElementById('enlacePanel')) {
+      const l = document.createElement('a'); l.id = 'enlacePanel'; l.href = '/panel/'; l.textContent = 'Mi panel';
+      l.style.cssText = 'position:fixed;top:12px;right:12px;z-index:60;text-decoration:none;font:700 14px var(--texto,system-ui);padding:9px 14px;border-radius:999px;background:var(--hoja,#fff);color:var(--tinta,#1E2A3A);box-shadow:0 4px 14px rgba(0,0,0,.18)';
+      document.body.appendChild(l);
+    }
     try { modo('inicio'); } catch (e) {}
   }
 

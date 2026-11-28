@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi panel · La Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--papel:#EEF2F7;--hoja:#FFFFFF;--hoja-2:#F6F8FB;--tinta:#1E2A3A;--tinta-2:#55627A;--tinta-3:#8A96AA;--linea:#D9E0EA;--girasol:#F2B33A;--ok:#2E9E6B;--mal:#D9465B;--neutro:#8A96AA;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;--texto:"Atkinson Hyperlegible",system-ui,sans-serif;--r:22px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--papel:#122031;--hoja:#1A2A3E;--hoja-2:#20324A;--tinta:#E9EEF6;--tinta-2:#9AA9BF;--tinta-3:#6F7F98;--linea:#2A3B52;--ok:#4CC08F;--mal:#E86F80;--neutro:#6F7F98}}
+:root[data-theme="dark"]{--papel:#122031;--hoja:#1A2A3E;--hoja-2:#20324A;--tinta:#E9EEF6;--tinta-2:#9AA9BF;--tinta-3:#6F7F98;--linea:#2A3B52;--ok:#4CC08F;--mal:#E86F80;--neutro:#6F7F98}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.5 var(--texto);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--girasol);outline-offset:2px}
+.oculto{display:none!important}
+.envoltura{max-width:1120px;margin:0 auto;padding:0 16px 48px}
+header.barra{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--papel) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--linea)}
+.barra .envoltura{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px}
+.marca{font:800 20px/1 var(--display);letter-spacing:-.01em;text-decoration:none}
+.marca span{color:var(--tinta-2);font-weight:600}
+.pestanas{display:flex;gap:4px;background:var(--hoja);border-radius:999px;padding:4px;margin-left:auto}
+.pestanas a{text-decoration:none;font-weight:700;font-size:15px;color:var(--tinta-2);padding:8px 14px;border-radius:999px}
+.pestanas a[aria-current="page"]{background:var(--tinta);color:var(--hoja)}
+.volver{text-decoration:none;font-weight:700;font-size:14px;padding:9px 14px;border-radius:999px;border:1px solid var(--linea);white-space:nowrap}
+@media (max-width:640px){.marca span{display:none}.volver{display:none}.pestanas a{padding:8px 10px;font-size:14px}}
+
+h1{font:800 clamp(28px,4vw,40px)/1.1 var(--display);letter-spacing:-.02em;margin:28px 0 4px}
+.sub{color:var(--tinta-2);margin:0 0 20px}
+h2{font:800 20px/1.2 var(--display);margin:0 0 12px}
+.tarjeta{background:var(--hoja);border-radius:var(--r);padding:18px}
+.fichas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+.ficha{background:var(--hoja);border-radius:18px;padding:14px 16px}
+.ficha b{display:block;font:800 30px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.ficha span{color:var(--tinta-2);font-size:14px}
+.ficha small{display:block;color:var(--tinta-3);font-size:13px;margin-top:2px}
+
+/* tarjetas de aprendiz */
+.grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.apr{background:var(--hoja);border-radius:var(--r);padding:14px;text-decoration:none;display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;border:2px solid transparent;transition:transform .2s,border-color .2s}
+.apr:hover{transform:translateY(-2px);border-color:var(--c)}
+.cara{width:72px;height:72px;border-radius:50%;background:color-mix(in srgb,var(--c) 22%,var(--hoja-2));display:grid;place-items:center;overflow:hidden;flex:none}
+.cara img{width:112%;height:112%;object-fit:contain}
+.cara i{font:800 30px var(--display);font-style:normal;color:var(--c)}
+.apr h3{margin:0;font:800 19px/1.15 var(--display)}
+.apr .meta{color:var(--tinta-2);font-size:13px}
+.apr .nums{display:flex;gap:10px;margin-top:6px;font-size:13px;color:var(--tinta-2);flex-wrap:wrap}
+.apr .nums b{color:var(--tinta);font-variant-numeric:tabular-nums}
+.chispa-svg{grid-column:1/-1;height:34px;width:100%}
+.vacio{color:var(--tinta-2);text-align:center;padding:30px 10px}
+.vacio strong{display:block;font:800 20px var(--display);color:var(--tinta);margin-bottom:4px}
+
+/* ficha de aprendiz */
+.heroe{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;margin:24px 0 18px}
+.heroe .cara{width:120px;height:120px}.heroe .cara i{font-size:48px}
+.heroe h1{margin:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--hoja);color:var(--tinta-2)}
+@media (max-width:560px){.heroe{grid-template-columns:1fr;text-align:center;justify-items:center}.chips{justify-content:center}}
+.dos{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-bottom:14px}
+@media (max-width:860px){.dos{grid-template-columns:1fr}}
+.grafico{position:relative}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.eje{fill:var(--tinta-3);font-size:11px}
+.rejilla{stroke:var(--linea);stroke-width:1}
+.tip{position:absolute;pointer-events:none;background:var(--tinta);color:var(--hoja);font-size:13px;padding:6px 9px;border-radius:10px;white-space:nowrap;transform:translate(-50%,-115%);opacity:0;transition:opacity .12s}
+.tip.si{opacity:1}
+.kpi{display:grid;grid-template-columns:96px 1fr 34px;gap:10px;align-items:center;margin:9px 0}
+.kpi .nom{font-size:14px;font-weight:700}
+.kpi .nom small{display:block;font-weight:400;color:var(--tinta-3);font-size:12px}
+.kpi .pista{position:relative;height:12px;background:var(--hoja-2);border-radius:6px}
+.kpi .pista i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--c)}
+.kpi .pista em{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--tinta-2)}
+.kpi .val{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+.leyenda{display:flex;gap:14px;font-size:13px;color:var(--tinta-2);margin-top:6px;flex-wrap:wrap}
+.leyenda span{display:inline-flex;align-items:center;gap:6px}
+.leyenda i{display:inline-block;width:14px;height:8px;border-radius:4px;background:var(--c)}
+.leyenda em{display:inline-block;width:3px;height:14px;border-radius:2px;background:var(--tinta-2)}
+.tema{border-top:1px solid var(--linea);padding:12px 0}
+.tema:first-of-type{border-top:0;padding-top:0}
+.tema h4{margin:0 0 6px;font-size:15px}
+.idea{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px}
+.idea p{margin:0;color:var(--tinta-2)}
+.idea b{color:var(--tinta)}
+.estrellas{color:var(--girasol);white-space:nowrap;letter-spacing:1px}
+.consejo{border-left:4px solid var(--c);padding:6px 0 6px 12px;margin:10px 0;color:var(--tinta-2);font-size:15px}
+.consejo small{display:block;color:var(--tinta-3);font-size:12px}
+.historial{display:grid;gap:8px}
+details.pelea{background:var(--hoja-2);border-radius:16px}
+details.pelea summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px}
+details.pelea summary::-webkit-details-marker{display:none}
+.res{font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px;color:#fff;min-width:78px;text-align:center}
+.res.v{background:var(--ok)}.res.d{background:var(--mal)}.res.e{background:var(--neutro)}
+.pelea .rival{font-weight:700}
+.pelea .rival small{display:block;font-weight:400;color:var(--tinta-2);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52ch}
+.pelea .marc{text-align:right;font-variant-numeric:tabular-nums}
+.pelea .marc b{display:block;font:800 18px var(--display)}
+.pelea .marc small{color:var(--tinta-2);font-size:12px}
+.pelea .cuerpo{padding:0 14px 14px;font-size:14px;color:var(--tinta-2)}
+.pelea .turno{margin:6px 0;padding:8px 10px;border-radius:12px;background:var(--hoja)}
+.pelea .turno b{color:var(--tinta)}
+.delta.sube{color:var(--ok)}.delta.baja{color:var(--mal)}
+
+/* ranking */
+.buscar{width:100%;max-width:360px;font:inherit;padding:11px 14px;border-radius:14px;border:2px solid var(--linea);background:var(--hoja);color:var(--tinta);margin-bottom:12px}
+table.rank{width:100%;border-collapse:separate;border-spacing:0 6px}
+table.rank th{font-size:12px;color:var(--tinta-3);text-align:left;font-weight:700;padding:0 10px}
+table.rank td{background:var(--hoja);padding:10px;font-variant-numeric:tabular-nums}
+table.rank td:first-child{border-radius:14px 0 0 14px;width:54px;text-align:center;font:800 18px var(--display)}
+table.rank td:last-child{border-radius:0 14px 14px 0;text-align:right;font-weight:800}
+table.rank tr.mio td{background:color-mix(in srgb,var(--girasol) 16%,var(--hoja))}
+.quien{display:flex;gap:10px;align-items:center}
+.quien .cara{width:40px;height:40px}.quien .cara i{font-size:18px}
+.quien b{display:block}.quien small{color:var(--tinta-2);font-size:13px}
+@media (max-width:640px){.col-oc{display:none}}
+.puerta{min-height:70vh;display:grid;place-items:center;text-align:center}
+.puerta a{display:inline-block;margin-top:14px;text-decoration:none;background:var(--tinta);color:var(--hoja);padding:12px 20px;border-radius:999px;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="barra"><div class="envoltura">
+  <a class="marca" href="#/">La Arena <span>· Mi panel</span></a>
+  <nav class="pestanas" aria-label="Secciones">
+    <a href="#/" id="tabMios">Mis aprendices</a>
+    <a href="#/ranking" id="tabRank">Ranking</a>
+  </nav>
+  <a class="volver" href="/">← Volver a entrenar</a>
+</div></header>
+<main class="envoltura" id="app"><div class="puerta"><div><strong>Cargando tu panel…</strong></div></div></main>
+
+<script src="/config.js" onerror="window.ARENA=null"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>
+const COLORES = [['#3FAE8C','#2E8F72'],['#F2705E','#C9503F'],['#F2B33A','#D9952A'],['#5B8DEF','#3D6CCB'],['#9B7BEA','#7A5BD0'],['#E86FA6','#C44F86'],['#7BC86C','#58A649'],['#64748B','#475569'],['#6EC1F0','#4A9FD3'],['#F7871E','#D06A0E'],['#2F5A94','#22406E'],['#AEB8C6','#8D97A6'],['#C27C3E','#A0612A'],['#14A3A3','#0E8282'],['#8E2A4B','#6E1F3A'],['#5A5F6C','#4B4F5B'],['#D7263D','#B01C30']];
+const PERS = {curioso:'Curioso', bromista:'Bromista', valiente:'Valiente', timido:'Tímido', sabio:'Sabio'};
+const VOZ = {Puck:'Voz alegre', Kore:'Voz firme', Aoede:'Voz cálida', Fenrir:'Voz enérgica', Leda:'Voz juvenil', Charon:'Voz grave', Zephyr:'Voz suave', Orus:'Voz clara'};
+const KPIS = [['claridad','Claridad','¿Se entiende?'],['evidencia','Evidencia','Datos y ejemplos'],['viabilidad','Viabilidad','¿Se puede hacer?'],['fidelidad','Fidelidad','Solo lo enseñado'],['refutacion','Refutación','Responde al rival']];
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fecha = d => new Date(d).toLocaleDateString('es-EC', {day:'numeric', month:'short'});
+const fechaHora = d => new Date(d).toLocaleString('es-EC', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+const color = i => COLORES[(i || 0) % COLORES.length][0];
+let sb, yo, D = {}, RET = {};
+
+function cara(a, tam){
+  const c = color(a.color), url = RET[a.nombre];
+  return `<span class="cara" style="--c:${c}">${url ? `<img src="${url}" alt="" loading="lazy">` : `<i>${esc((a.nombre || '?').charAt(0))}</i>`}</span>`;
+}
+
+async function cargar(){
+  const [mi, aps, rank, pel, lec, prom, ses] = await Promise.all([
+    sb.from('mi_resumen').select('*').maybeSingle(),
+    sb.from('aprendices').select('*').eq('owner', yo.id).order('created_at'),
+    sb.from('ranking_general').select('*').order('puesto').limit(500),
+    sb.from('peleas').select('*').order('created_at'),
+    sb.from('lecciones').select('aprendiz_id,tema,tipo,concepto,resumen,claridad,created_at').eq('owner', yo.id).order('id'),
+    sb.from('kpi_promedio_general').select('*').maybeSingle(),
+    sb.from('sesiones').select('aprendiz_id,tema,minutos,started_at').eq('owner', yo.id).order('started_at'),
+  ]);
+  D = { mi: mi.data || {}, aps: aps.data || [], rank: rank.data || [], pel: pel.data || [], lec: lec.data || [], prom: prom.data || {}, ses: ses.data || [] };
+  D.puesto = Object.fromEntries(D.rank.map(r => [r.id, r]));
+}
+
+/* ---------- estadísticas de un aprendiz ---------- */
+function stats(a){
+  const peleas = D.pel.filter(p => p.a_id === a.id || p.b_id === a.id).map(p => {
+    const lado = p.a_id === a.id ? 'A' : 'B', otro = lado === 'A' ? 'B' : 'A';
+    const r = p.ganador === lado ? 'v' : p.ganador === otro ? 'd' : 'e';
+    const antes = lado === 'A' ? p.elo_a_antes : p.elo_b_antes, despues = lado === 'A' ? p.elo_a_despues : p.elo_b_despues;
+    const kp = (p.kpis || {})[lado] || {};
+    const juez = p.juez || {};
+    return { p, lado, otro, r, antes, despues, kp, mio: lado === 'A' ? p.total_a : p.total_b, suyo: lado === 'A' ? p.total_b : p.total_a,
+      rival: lado === 'A' ? (p.b_nombre || 'Rival') : (p.a_nombre || 'Rival'), rivalEnt: lado === 'A' ? p.b_entrenador : p.a_entrenador,
+      consejo: juez['consejo_' + lado], porque: juez.por_que, jueces: Array.isArray(juez.jueces) ? juez.jueces : [] };
+  });
+  const elo = [];
+  peleas.forEach(x => { if (x.despues != null){ if (!elo.length && x.antes != null) elo.push({t: x.p.created_at, v: x.antes, ini: true}); elo.push({t: x.p.created_at, v: x.despues, x}); } });
+  const kprom = {}; KPIS.forEach(([k]) => { const v = peleas.map(x => +x.kp[k]).filter(n => !isNaN(n)); kprom[k] = v.length ? v.reduce((s, n) => s + n, 0) / v.length : null; });
+  const ideas = D.lec.filter(l => l.aprendiz_id === a.id && l.tipo === 'idea');
+  const errores = D.lec.filter(l => l.aprendiz_id === a.id && l.tipo === 'error').length;
+  const puntos = ideas.reduce((s, l) => s + (l.claridad || 0), 0) + errores * 2;
+  return { peleas, elo, kprom, ideas, errores, puntos, nivel: Math.floor(puntos / 10), v: peleas.filter(x => x.r === 'v').length, d: peleas.filter(x => x.r === 'd').length, e: peleas.filter(x => x.r === 'e').length,
+    sesiones: D.ses.filter(s => s.aprendiz_id === a.id) };
+}
+
+/* ---------- gráfico de línea (Elo) con cruz y tooltip ---------- */
+function linea(cont, puntos, c){
+  if (puntos.length < 2){ cont.innerHTML = '<div class="vacio"><strong>Aún sin historia</strong>Después de su primer combate verás aquí cómo sube o baja su Elo.</div>'; return; }
+  const W = 640, H = 220, m = {l: 40, r: 14, t: 14, b: 26};
+  const vs = puntos.map(p => p.v), min = Math.min(...vs), max = Math.max(...vs), pad = Math.max(10, (max - min) * .15);
+  const y0 = Math.floor((min - pad) / 10) * 10, y1 = Math.ceil((max + pad) / 10) * 10;
+  const X = i => m.l + (W - m.l - m.r) * (puntos.length === 1 ? .5 : i / (puntos.length - 1)), Y = v => m.t + (H - m.t - m.b) * (1 - (v - y0) / (y1 - y0));
+  const pasos = 4, ticks = Array.from({length: pasos + 1}, (_, i) => Math.round(y0 + (y1 - y0) * i / pasos));
+  const d = puntos.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join(' ');
+  const ult = puntos[puntos.length - 1];
+  cont.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución del Elo: de ${puntos[0].v} a ${ult.v} en ${puntos.length - 1} combates">
+    ${ticks.map(t => `<line class="rejilla" x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}"/><text class="eje" x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${t}</text>`).join('')}
+    <path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${puntos.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.v)}" r="4.5" fill="${c}" stroke="var(--hoja)" stroke-width="2"/>`).join('')}
+    <text class="eje" x="${X(0)}" y="${H - 6}" text-anchor="start">${fecha(puntos[0].t)}</text>
+    <text class="eje" x="${X(puntos.length - 1)}" y="${H - 6}" text-anchor="end">${fecha(ult.t)}</text>
+    <text x="${X(puntos.length - 1) - 8}" y="${Y(ult.v) - 10}" text-anchor="end" style="fill:var(--tinta);font:700 13px var(--texto)">${ult.v}</text>
+    <line id="cruz" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="var(--tinta-3)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
+    <rect x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent" id="zona"/>
+  </svg><div class="tip" id="tipElo"></div>`;
+  const svg = cont.querySelector('svg'), tip = cont.querySelector('#tipElo'), cruz = cont.querySelector('#cruz');
+  const mover = ev => {
+    const r = svg.getBoundingClientRect(), x = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) / r.width * W;
+    let i = Math.round((x - m.l) / (W - m.l - m.r) * (puntos.length - 1)); i = Math.max(0, Math.min(puntos.length - 1, i));
+    const p = puntos[i]; cruz.setAttribute('x1', X(i)); cruz.setAttribute('x2', X(i)); cruz.setAttribute('opacity', 1);
+    tip.innerHTML = p.ini ? `<b>${p.v}</b> · inicio` : `<b>${p.v}</b> · ${p.x.r === 'v' ? 'ganó' : p.x.r === 'd' ? 'perdió' : 'empató'} vs ${esc(p.x.rival)} · ${fecha(p.t)}`;
+    tip.style.left = (X(i) / W * 100) + '%'; tip.style.top = (Y(p.v) / H * r.height) + 'px'; tip.classList.add('si');
+  };
+  const salir = () => { tip.classList.remove('si'); cruz.setAttribute('opacity', 0); };
+  const zona = cont.querySelector('#zona'); zona.addEventListener('mousemove', mover); zona.addEventListener('touchstart', mover, {passive: true}); zona.addEventListener('touchmove', mover, {passive: true}); zona.addEventListener('mouseleave', salir); zona.addEventListener('touchend', () => setTimeout(salir, 1500));
+}
+function chispa(puntos, c){
+  if (puntos.length < 2) return '';
+  const W = 200, H = 34, vs = puntos.map(p => p.v), min = Math.min(...vs), max = Math.max(...vs), rg = Math.max(1, max - min);
+  const d = puntos.map((p, i) => (i ? 'L' : 'M') + (2 + (W - 4) * i / (puntos.length - 1)).toFixed(1) + ' ' + (H - 3 - (H - 6) * (p.v - min) / rg).toFixed(1)).join(' ');
+  return `<svg class="chispa-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>`;
+}
+
+/* ---------- vistas ---------- */
+function vistaMios(){
+  const mi = D.mi, todas = D.aps.map(a => ({a, s: stats(a)}));
+  const V = todas.reduce((s, x) => s + x.s.v, 0), Dd = todas.reduce((s, x) => s + x.s.d, 0), E = todas.reduce((s, x) => s + x.s.e, 0);
+  const mejor = todas.map(x => D.puesto[x.a.id]).filter(Boolean).sort((p, q) => p.puesto - q.puesto)[0];
+  todas.sort((p, q) => (q.a.elo - p.a.elo) || (q.s.ideas.length - p.s.ideas.length));
+  $('#app').innerHTML = `
+    <h1>Hola, ${esc((mi.display_name || 'entrenador').split(' ')[0])}</h1>
+    <p class="sub">Así van tus aprendices: lo que aprendieron, cómo pelean y dónde están en el ranking.</p>
+    <section class="fichas" aria-label="Resumen">
+      <div class="ficha"><b>${mi.ideas || 0}</b><span>ideas enseñadas</span><small>en ${mi.temas || 0} tema${mi.temas === 1 ? '' : 's'}</small></div>
+      <div class="ficha"><b>${mi.sesiones || 0}</b><span>entrenamientos</span><small>${mi.minutos || 0} minutos en total</small></div>
+      <div class="ficha"><b>${V + Dd + E}</b><span>combates</span><small>${V} victorias · ${Dd} derrotas${E ? ' · ' + E + ' empates' : ''}</small></div>
+      <div class="ficha"><b>${mejor ? '#' + mejor.puesto : '—'}</b><span>mejor puesto</span><small>${mejor ? esc(mejor.nombre) + ' de ' + mejor.total : 'combate para entrar al ranking'}</small></div>
+    </section>
+    <h2>Tus aprendices</h2>
+    ${todas.length ? `<div class="grilla">${todas.map(({a, s}) => { const r = D.puesto[a.id]; return `
+      <a class="apr" href="#/aprendiz/${a.id}" style="--c:${color(a.color)}">${cara(a)}
+        <div><h3>${esc(a.nombre)}</h3><div class="meta">Nivel ${s.nivel} · Elo ${a.elo}</div>
+        <div class="nums"><span><b>#${r ? r.puesto : '—'}</b> ranking</span><span><b>${s.ideas.length}</b> ideas</span><span><b>${s.v}-${s.d}${s.e ? '-' + s.e : ''}</b> récord</span></div></div>
+        ${chispa(s.elo, color(a.color))}</a>`; }).join('')}</div>` : '<div class="tarjeta vacio"><strong>Todavía no tienes aprendices</strong>Créalos en La Arena y vuelve aquí para ver su evolución.</div>'}`;
+}
+
+function vistaAprendiz(id){
+  const a = D.aps.find(x => x.id === id);
+  if (!a){ $('#app').innerHTML = '<div class="tarjeta vacio" style="margin-top:24px"><strong>No encontré ese aprendiz</strong><a href="#/">Volver a mis aprendices</a></div>'; return; }
+  const s = stats(a), c = color(a.color), r = D.puesto[a.id], ult = s.elo.length > 1 ? s.elo[s.elo.length - 1].v - s.elo[s.elo.length - 2].v : 0;
+  const porTema = {}; s.ideas.forEach(l => (porTema[l.tema] = porTema[l.tema] || []).push(l));
+  const consejos = s.peleas.filter(x => x.consejo).slice(-3).reverse();
+  $('#app').innerHTML = `
+    <section class="heroe" style="--c:${c}">${cara(a)}
+      <div><h1>${esc(a.nombre)}</h1><div class="sub" style="margin:2px 0 0">Entrenado por ${esc(D.mi.display_name || 'ti')}</div>
+      <div class="chips"><span class="chip">${PERS[a.personalidad] || a.personalidad}</span><span class="chip">${VOZ[a.voz] || a.voz}</span>${s.errores ? `<span class="chip">Detectaste ${s.errores} error${s.errores === 1 ? '' : 'es'} a propósito</span>` : ''}</div></div>
+    </section>
+    <section class="fichas" aria-label="Números de ${esc(a.nombre)}">
+      <div class="ficha"><b>${a.elo}</b><span>Elo</span><small>${ult ? `<span class="delta ${ult > 0 ? 'sube' : 'baja'}">${ult > 0 ? '▲ +' : '▼ '}${ult}</span> en el último combate` : 'empieza en 1000'}</small></div>
+      <div class="ficha"><b>${r ? '#' + r.puesto : '—'}</b><span>en el ranking</span><small>${r ? 'de ' + r.total + ' aprendices' : ''}</small></div>
+      <div class="ficha"><b>${s.nivel}</b><span>nivel</span><small>${s.puntos} puntos · ${10 - s.puntos % 10} para subir</small></div>
+      <div class="ficha"><b>${s.v}-${s.d}${s.e ? '-' + s.e : ''}</b><span>récord</span><small>victorias - derrotas${s.e ? ' - empates' : ''}</small></div>
+      <div class="ficha"><b>${s.ideas.length}</b><span>ideas</span><small>${s.sesiones.length} entrenamiento${s.sesiones.length === 1 ? '' : 's'}</small></div>
+    </section>
+    <div class="dos">
+      <section class="tarjeta"><h2>Evolución del Elo</h2><div class="grafico" id="gElo"></div></section>
+      <section class="tarjeta" style="--c:${c}"><h2>Cómo lo califica el juez</h2>
+        ${s.peleas.length ? KPIS.map(([k, n, ay]) => { const v = s.kprom[k], g = D.prom[k]; return `<div class="kpi" title="${n}: ${v == null ? 'sin datos' : v.toFixed(1)} · promedio general ${g ?? '—'}"><div class="nom">${n}<small>${ay}</small></div><div class="pista">${v == null ? '' : `<i style="width:${v * 10}%"></i>`}${g != null ? `<em style="left:${g * 10}%"></em>` : ''}</div><div class="val">${v == null ? '—' : v.toFixed(1)}</div></div>`; }).join('') + `<div class="leyenda"><span><i></i>${esc(a.nombre)} (promedio de sus combates, de 0 a 10)</span><span><em></em>Promedio de todos</span></div>` : '<div class="vacio"><strong>Sin combates todavía</strong>Llévalo a la Arena para ver qué opina el juez.</div>'}
+      </section>
+    </div>
+    <div class="dos">
+      <section class="tarjeta"><h2>Lo que ha aprendido</h2>
+        ${Object.keys(porTema).length ? Object.entries(porTema).map(([t, ls]) => `<div class="tema"><h4>${esc(t)}</h4>${ls.map(l => `<div class="idea"><div><b>${esc(l.concepto)}</b><p>${esc(l.resumen)}</p></div><span class="estrellas" aria-label="${l.claridad} de 5">${'★'.repeat(l.claridad)}${'☆'.repeat(5 - l.claridad)}</span></div>`).join('')}</div>`).join('') : '<div class="vacio"><strong>Su cuaderno está en blanco</strong>Entrénalo hablando y aquí aparecerá cada idea que entienda.</div>'}
+      </section>
+      <section class="tarjeta" style="--c:${c}"><h2>Consejos del juez</h2>
+        ${consejos.length ? consejos.map(x => `<div class="consejo">${esc(x.consejo)}<small>Tras el combate contra ${esc(x.rival)} · ${fecha(x.p.created_at)}</small></div>`).join('') : '<div class="vacio"><strong>Aún no hay consejos</strong>Después de cada combate el juez te dirá qué mejorar.</div>'}
+      </section>
+    </div>
+    <section class="tarjeta"><h2>Historial de combates</h2>
+      ${s.peleas.length ? `<div class="historial">${[...s.peleas].reverse().map(x => { const dl = x.antes != null && x.despues != null ? x.despues - x.antes : null; return `
+        <details class="pelea"><summary><span class="res ${x.r}">${x.r === 'v' ? 'Victoria' : x.r === 'd' ? 'Derrota' : 'Empate'}</span>
+          <span class="rival">vs ${esc(x.rival)}${x.rivalEnt ? ` <span style="font-weight:400;color:var(--tinta-2)">de ${esc(x.rivalEnt)}</span>` : ''}<small>${esc(x.p.tema)} · ${fechaHora(x.p.created_at)}</small></span>
+          <span class="marc"><b>${x.mio ?? '—'} – ${x.suyo ?? '—'}</b><small>${dl == null ? '' : `<span class="delta ${dl >= 0 ? 'sube' : 'baja'}">${dl >= 0 ? '+' : ''}${dl} Elo</span>`}</small></span></summary>
+          <div class="cuerpo">
+            ${x.porque ? `<p><b style="color:var(--tinta)">Por qué:</b> ${esc(x.porque)}</p>` : ''}
+            ${x.consejo ? `<p><b style="color:var(--tinta)">Consejo para ti:</b> ${esc(x.consejo)}</p>` : ''}
+            ${x.jueces.length ? `<p><b style="color:var(--tinta)">Los jueces:</b></p>${x.jueces.map(j => `<div class="turno"><b>${esc(j.nombre || j.juez || 'Juez')}</b>: ${esc(j.comentario || j.por_que || j.texto || '')}</div>`).join('')}` : ''}
+            ${(x.p.turnos || []).length ? `<p><b style="color:var(--tinta)">El debate:</b></p>${x.p.turnos.map(t => `<div class="turno"><b>${t.lado === x.lado ? esc(a.nombre) : esc(x.rival)}:</b> ${esc(t.texto)}</div>`).join('')}` : ''}
+          </div></details>`; }).join('')}</div>` : '<div class="vacio"><strong>Todavía no ha combatido</strong>Su primer combate aparecerá aquí con el veredicto completo.</div>'}
+    </section>`;
+  linea($('#gElo'), s.elo, c);
+}
+
+function vistaRanking(){
+  const mios = new Set(D.aps.map(a => a.id));
+  const pintar = q => {
+    const f = D.rank.filter(r => !q || (r.nombre + ' ' + (r.entrenador || '')).toLowerCase().includes(q.toLowerCase())).slice(0, 200);
+    $('#tabla').innerHTML = f.length ? f.map(r => `<tr class="${mios.has(r.id) ? 'mio' : ''}"><td>${r.puesto}</td><td><div class="quien">${cara(r)}<div><b>${esc(r.nombre)}</b><small>${esc(r.entrenador || '')}${mios.has(r.id) ? ' · tuyo' : ''}</small></div></div></td><td class="col-oc">Nv ${r.nivel}</td><td class="col-oc">${r.victorias}-${r.derrotas}${r.empates ? '-' + r.empates : ''}</td><td>${r.elo}</td></tr>`).join('') : '<tr><td colspan="5" class="vacio">Nadie con ese nombre.</td></tr>';
+  };
+  $('#app').innerHTML = `<h1>Ranking general</h1><p class="sub">Todos los aprendices de La Arena, ordenados por Elo. El Elo sube al ganar, más si el rival era fuerte.</p>
+    <input class="buscar" id="buscar" placeholder="Buscar aprendiz o entrenador" aria-label="Buscar en el ranking">
+    <table class="rank"><thead><tr><th>#</th><th>Aprendiz</th><th class="col-oc">Nivel</th><th class="col-oc">Récord</th><th style="text-align:right">Elo</th></tr></thead><tbody id="tabla"></tbody></table>`;
+  pintar(''); $('#buscar').oninput = e => pintar(e.target.value);
+}
+
+function ruta(){
+  const h = location.hash.replace(/^#/, '') || '/';
+  $('#tabMios').setAttribute('aria-current', h.startsWith('/ranking') ? 'false' : 'page');
+  $('#tabRank').setAttribute('aria-current', h.startsWith('/ranking') ? 'page' : 'false');
+  if (h.startsWith('/aprendiz/')) vistaAprendiz(h.split('/')[2]); else if (h.startsWith('/ranking')) vistaRanking(); else vistaMios();
+  window.scrollTo(0, 0);
+}
+
+(async () => {
+  if (!window.ARENA || !window.supabase){ $('#app').innerHTML = '<div class="puerta"><div><strong>El panel funciona en la versión publicada de La Arena.</strong><br><a href="/">Ir a La Arena</a></div></div>'; return; }
+  sb = window.supabase.createClient(ARENA.supabaseUrl, ARENA.supabaseKey, { auth: { persistSession: true } });
+  const { data } = await sb.auth.getSession();
+  if (!data.session){ $('#app').innerHTML = '<div class="puerta"><div><strong>Entra a La Arena con Google para ver tu panel.</strong><br><a href="/">Ir a La Arena</a></div></div>'; return; }
+  yo = data.session.user;
+  try { RET = Object.fromEntries(Object.entries(await (await fetch('/retratos/mapa.json')).json()).map(([n, u]) => [n, u.replace(/^\.\//, '/')])); } catch (e) {}
+  try { await cargar(); } catch (e) { $('#app').innerHTML = '<div class="puerta"><div><strong>No pude cargar tus datos.</strong><br>Revisa tu internet y recarga.</div></div>'; return; }
+  window.addEventListener('hashchange', ruta); ruta();
+})();
+</script>
+</body>
+</html>
