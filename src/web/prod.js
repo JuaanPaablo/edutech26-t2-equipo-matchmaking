@@ -168,11 +168,73 @@
   function mostrarLogin(msg) { const c = capa(); c.style.display = 'grid'; if (msg) c.querySelector('#laMsg').textContent = msg; }
   function ocultarLogin() { const c = document.getElementById('loginArena'); if (c) c.style.display = 'none'; }
 
+  /* ---------- botón de cuenta (arriba a la derecha): foto, nombre, correo y cerrar sesión ---------- */
+  function cuenta(s) {
+    const u = s.user || {}, md = u.user_metadata || {};
+    const nombre = (perfil && perfil.display_name) || md.full_name || md.name || (u.email || '').split('@')[0] || 'Tu cuenta';
+    const correo = u.email || '';
+    const foto = md.avatar_url || md.picture || '';
+    const iniciales = nombre.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('') || '?';
+    const barra = document.querySelector('header.barra'); if (!barra) return;
+    let w = document.getElementById('ctaCuenta'); if (w) w.remove();
+    if (!document.getElementById('ctaCuentaCss')) {
+      const st = document.createElement('style'); st.id = 'ctaCuentaCss';
+      st.textContent = `
+#ctaCuenta{position:relative;margin-left:auto;z-index:60}
+.cc-boton{width:40px;height:40px;border-radius:50%;padding:0;border:2px solid var(--linea);background:var(--hoja);cursor:pointer;display:grid;place-items:center;overflow:hidden;transition:border-color .2s,transform .15s}
+.cc-boton:hover,.cc-boton[aria-expanded="true"]{border-color:var(--menta)}
+.cc-boton:active{transform:scale(.95)}
+.cc-av{width:100%;height:100%;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--menta);color:#fff;font:800 15px/1 var(--display)}
+.cc-menu{position:absolute;right:0;top:calc(100% + 10px);width:min(300px,calc(100vw - 32px));background:var(--hoja);color:var(--tinta);border:1px solid var(--linea);border-radius:20px;padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.18);text-align:left;animation:cc-entra .18s ease-out}
+@keyframes cc-entra{from{opacity:0;transform:translateY(-6px)}}
+.cc-yo{display:flex;gap:12px;align-items:center;padding:10px 10px 12px}
+.cc-yo .cc-av{width:48px;height:48px;flex:none;font-size:18px}
+.cc-yo b{display:block;font:800 17px/1.2 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-yo span{display:block;font-size:13px;color:var(--tinta-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-yo div{min-width:0}
+.cc-sep{height:1px;background:var(--linea);margin:2px 6px 6px}
+.cc-op{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;color:var(--tinta);font:600 15px var(--texto);text-decoration:none;padding:10px 12px;border-radius:12px;cursor:pointer;text-align:left}
+.cc-op:hover,.cc-op:focus-visible{background:var(--papel)}
+.cc-op svg{width:18px;height:18px;flex:none;color:var(--tinta-2)}
+.cc-op.salir{color:var(--alerta)}.cc-op.salir svg{color:var(--alerta)}`;
+      document.head.appendChild(st);
+    }
+    w = document.createElement('div'); w.id = 'ctaCuenta';
+    const av = cls => foto ? `<img class="cc-av ${cls || ''}" src="${foto}" alt="" referrerpolicy="no-referrer">` : `<span class="cc-av ${cls || ''}">${iniciales}</span>`;
+    w.innerHTML = `
+      <button class="cc-boton" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Tu cuenta">${av()}</button>
+      <div class="cc-menu oculto" role="menu">
+        <div class="cc-yo">${av()}<div><b></b><span></span></div></div>
+        <div class="cc-sep"></div>
+        <a class="cc-op" role="menuitem" href="/privacidad/" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>Privacidad y mis datos</a>
+        <button class="cc-op salir" role="menuitem" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>Cerrar sesión</button>
+      </div>`;
+    w.querySelector('.cc-yo b').textContent = nombre;
+    w.querySelector('.cc-yo span').textContent = correo;
+    // Si la foto de Google no carga, se muestran las iniciales
+    w.querySelectorAll('img.cc-av').forEach(img => img.onerror = () => { const sp = document.createElement('span'); sp.className = img.className; sp.textContent = iniciales; img.replaceWith(sp); });
+    const btn = w.querySelector('.cc-boton'), menu = w.querySelector('.cc-menu');
+    const abrir = on => { menu.classList.toggle('oculto', !on); btn.setAttribute('aria-expanded', on); };
+    btn.onclick = e => { e.stopPropagation(); abrir(menu.classList.contains('oculto')); };
+    document.addEventListener('click', e => { if (!w.contains(e.target)) abrir(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.classList.contains('oculto')) { abrir(false); btn.focus(); } });
+    w.querySelector('.salir').onclick = async () => {
+      const b = w.querySelector('.salir'); b.disabled = true; b.lastChild.textContent = 'Cerrando sesión…';
+      try { if (typeof activo !== 'undefined' && activo && typeof parar === 'function') parar(); } catch (e) {}
+      try { await sb.auth.signOut(); } catch (e) {}
+      // Quita lo guardado en este navegador para que la próxima persona no vea tus aprendices
+      try { Object.keys(localStorage).filter(k => /^(arena-aprendices|arena-consent|dueno-|sb-)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+      location.replace(location.origin + location.pathname);
+    };
+    barra.appendChild(w);
+  }
+
   async function alEntrar(s) {
     sesion = s; ocultarLogin();
     const { data } = await sb.from('profiles').select('*').eq('id', s.user.id).maybeSingle();
     perfil = data || { display_name: (s.user.user_metadata && s.user.user_metadata.full_name) || s.user.email };
     if (!perfil.consent_at) { try { await sb.from('profiles').update({ consent_at: localStorage.getItem('arena-consent') || new Date().toISOString() }).eq('id', s.user.id); } catch (e) {} }
+    try { cuenta(s); } catch (e) {}
     await cargarAprendices();
     if (!document.getElementById('enlacePanel')) {
       const l = document.createElement('a'); l.id = 'enlacePanel'; l.href = '/panel/'; l.textContent = 'Mi panel';
