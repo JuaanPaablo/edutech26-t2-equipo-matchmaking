@@ -45,15 +45,22 @@ async function lado(env, x, tema) {
   return { id: a.id, mascota: a.nombre, alumno: (a.profiles && a.profiles.display_name) || 'su entrenador', owner: a.owner, elo: a.elo, notas, extra: Array.isArray(x.extra) ? x.extra.slice(0, 5).map(String) : [] };
 }
 
+// Llama a n8n con hasta 2 reintentos si falla por un momento (p. ej., límite por minuto de Gemini en el nivel gratuito)
 async function n8n(env, ruta, cuerpo, usuarioId) {
-  const r = await fetch(env.N8N_BASE_URL.replace(/\/$/, '') + '/webhook/' + ruta, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-arena-secret': env.N8N_SHARED_SECRET, 'x-user-id': usuarioId },
-    body: JSON.stringify(cuerpo),
-  });
-  const texto = await r.text();
-  if (!r.ok) throw new Error('n8n ' + r.status + ': ' + texto.slice(0, 200));
-  return JSON.parse(texto);
+  let ultimo = '';
+  for (let intento = 0; intento < 3; intento++) {
+    if (intento) await new Promise(r => setTimeout(r, 1500 * intento));
+    const r = await fetch(env.N8N_BASE_URL.replace(/\/$/, '') + '/webhook/' + ruta, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-arena-secret': env.N8N_SHARED_SECRET, 'x-user-id': usuarioId },
+      body: JSON.stringify(cuerpo),
+    });
+    const texto = await r.text();
+    if (r.ok) { try { return JSON.parse(texto); } catch (e) { ultimo = 'respuesta inválida'; continue; } }
+    ultimo = 'n8n ' + r.status + ': ' + texto.slice(0, 200);
+    if (r.status < 500 && r.status !== 429) break;   // errores de pedido no se reintentan
+  }
+  throw new Error(ultimo || 'n8n no respondió');
 }
 
 const elo = (a, b, sa, K = 32) => { const ea = 1 / (1 + 10 ** ((b - a) / 400)); return [Math.round(a + K * (sa - ea)), Math.round(b + K * ((1 - sa) - (1 - ea)))]; };
