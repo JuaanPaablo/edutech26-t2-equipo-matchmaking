@@ -118,6 +118,10 @@
 
     <section class="pt-elenco" aria-hidden="true">${figuras}<div class="pt-piso"></div></section>
     <a class="pt-baja" href="#ptComo" aria-label="Ver más">Conoce cómo funciona <span aria-hidden="true">↓</span></a>
+    <button class="pt-qr" id="ptQr" type="button" aria-label="Ver el código QR en grande para escanearlo con el celular"><span class="pt-qr-img"></span><b>Juega desde tu celular</b><small>Escanéalo con la cámara</small></button>
+    </div>
+    <div class="pt-qr-grande" id="ptQrGrande" role="dialog" aria-label="Código QR para abrir Feynman en el celular" hidden>
+      <div class="pt-qr-caja"><span class="pt-qr-img"></span><b>Escanea y juega desde tu celular</b><small class="pt-qr-url"></small><span class="pt-qr-cerrar">Toca en cualquier parte o pulsa Esc para cerrar</span></div>
     </div>
 
     <section class="pt-sec" id="ptComo">
@@ -210,7 +214,23 @@
 #loginArena{position:fixed;inset:0;z-index:100;overflow-y:auto;scroll-behavior:smooth;display:block;text-align:center;color:var(--tinta);
   background:radial-gradient(70% 50% at 50% 100%,color-mix(in srgb,var(--menta) 22%,transparent),transparent 70%),radial-gradient(40% 35% at 15% 90%,color-mix(in srgb,var(--coral) 12%,transparent),transparent 70%),radial-gradient(40% 35% at 85% 90%,color-mix(in srgb,var(--girasol) 12%,transparent),transparent 70%),var(--papel)}
 #loginArena *{box-sizing:border-box}
-.pt-hero{min-height:100svh;display:grid;grid-template-rows:auto auto 1fr auto}
+.pt-hero{position:relative;min-height:100svh;display:grid;grid-template-rows:auto auto 1fr auto}
+/* QR para abrir la app en el celular (pensado para el proyector): solo en pantallas grandes */
+.pt-qr{display:none;position:absolute;right:max(24px,calc((100vw - 1240px) / 2 + 24px));top:clamp(150px,36vh,330px);z-index:3;width:178px;padding:14px 14px 12px;border:0;border-radius:22px;background:var(--hoja);color:var(--tinta);cursor:zoom-in;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.16);transition:transform .2s;opacity:0;animation:pt-sube .8s cubic-bezier(.2,.8,.2,1) .6s forwards}
+.pt-qr:hover{transform:translateY(-3px)}
+.pt-qr .pt-qr-img{display:block;background:#fff;border-radius:12px;padding:8px;line-height:0}
+.pt-qr .pt-qr-img svg,.pt-qr-grande .pt-qr-img svg{width:100%;height:auto;display:block}
+.pt-qr b{display:block;margin-top:10px;font:800 15px/1.2 var(--display)}
+.pt-qr small{display:block;margin-top:2px;font-size:12px;color:var(--tinta-2)}
+@media (min-width:1180px) and (min-height:680px){.pt-qr{display:block}}
+.pt-qr-grande{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:24px;background:color-mix(in srgb,var(--papel) 92%,transparent);backdrop-filter:blur(6px);cursor:zoom-out;animation:pt-entra-qr .25s ease-out}
+.pt-qr-grande[hidden]{display:none}
+@keyframes pt-entra-qr{from{opacity:0}}
+.pt-qr-caja{background:#fff;color:#1E2A3A;border-radius:32px;padding:clamp(18px,3vh,32px);width:min(560px,82vh,92vw);text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.3)}
+.pt-qr-caja .pt-qr-img{display:block;line-height:0}
+.pt-qr-caja b{display:block;margin-top:14px;font:800 clamp(22px,3.4vh,32px)/1.15 var(--display)}
+.pt-qr-caja small{display:block;margin-top:6px;font-size:clamp(14px,2vh,18px);color:#55627A;word-break:break-all}
+.pt-qr-cerrar{display:block;margin-top:10px;font-size:13px;color:#8A96AA}
 .pt-nav{display:flex;gap:22px}.pt-nav a{color:var(--tinta-2);text-decoration:none;font-weight:700;font-size:15px}.pt-nav a:hover{color:var(--tinta)}
 .pt-baja{justify-self:center;margin:4px 0 14px;color:var(--tinta-2);text-decoration:none;font-weight:700;font-size:14px;padding:8px 14px;border-radius:999px}
 .pt-baja span{display:inline-block;animation:pt-rebota 1.8s ease-in-out infinite}@keyframes pt-rebota{50%{transform:translateY(4px)}}
@@ -288,6 +308,25 @@
 @media (max-width:520px){.pt-elenco{padding:0 4px 16px}.pt-a[style*="--d:3"]{display:none}.pt-a{--s:33vw;margin:0 calc(var(--s) * -0.08)}.pt-piso{bottom:calc(50% - 70px)}}
 @media (prefers-reduced-motion:reduce){#loginArena *{animation:none!important;opacity:1!important}}`;
     document.head.appendChild(st); document.body.appendChild(c);
+    // QR con la dirección de la app: al escanearlo, se abre Feynman en el celular
+    const urlApp = location.origin + '/';
+    c.querySelector('.pt-qr-url').textContent = urlApp.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    const pintarQR = () => {
+      if (!window.qrcode) return false;
+      const q = qrcode(0, 'M'); q.addData(urlApp); q.make();
+      const svg = q.createSvgTag({ cellSize: 8, margin: 16, scalable: true });
+      c.querySelectorAll('.pt-qr-img').forEach(e => { e.innerHTML = svg; });
+      return true;
+    };
+    if (!pintarQR()) {
+      if (document.readyState === 'complete') { const js = document.createElement('script'); js.src = '/vendor/qr/qrcode.js'; js.onload = pintarQR; document.head.appendChild(js); }
+      else window.addEventListener('load', () => { if (!pintarQR()) { const js = document.createElement('script'); js.src = '/vendor/qr/qrcode.js'; js.onload = pintarQR; document.head.appendChild(js); } });
+    }
+    const grande = c.querySelector('#ptQrGrande');
+    const verGrande = on => { grande.hidden = !on; if (!on) c.querySelector('#ptQr').focus(); };
+    c.querySelector('#ptQr').onclick = () => verGrande(true);
+    grande.onclick = () => verGrande(false);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !grande.hidden) verGrande(false); });
     const ok = c.querySelector('#laOk'), chk = c.querySelector('#laConsent'), msg = c.querySelector('#laMsg');
     chk.onchange = () => { ok.classList.remove('falta'); if (chk.checked) msg.textContent = ''; };
     c.querySelector('.pt-entrar').onclick = e => { e.preventDefault(); c.querySelector('#laGoogle').click(); };
