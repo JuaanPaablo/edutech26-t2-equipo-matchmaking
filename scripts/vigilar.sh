@@ -7,8 +7,8 @@ T=$'\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'
 pieza() { # $1 ruta, $2 descripción
   local cambios=$(git status --porcelain -- "$1")
   [ -z "$cambios" ] && return
-  local nombres=$(echo "$cambios" | awk '{print $NF}' | xargs -n1 basename | sort -u | head -4 | paste -sd, - | sed 's/,/, /g')
   git add -A -- "$1"
+  local nombres=$(git diff --cached --name-only -- "$1" | xargs -n1 basename | sort -u | head -4 | paste -sd, - | sed 's/,/, /g')
   if ! node scripts/revisar-claves.js $(git diff --cached --name-only --diff-filter=AM -- "$1") >>"$LOG" 2>&1; then
     git reset -q -- "$1"; echo "$(date +%H:%M) BLOQUEADO $1: posible clave, no se sube" >>"$LOG"; return
   fi
