@@ -83,8 +83,8 @@
     let c = document.getElementById('loginArena'); if (c) return c;
     c = document.createElement('div'); c.id = 'loginArena';
     const R = n => './retratos/' + n + '.webp?v=1';
-    // Elenco: Pixel al centro y los demás a los lados, cada vez más chicos
-    const elenco = ['nubi', 'predi', 'luna', 'chispa', 'turbo', 'pixel', 'nova', 'rayo', 'profe', 'cohetin', 'lemi'];
+    // Elenco: Turbo (el del casco) al centro y los demás a los lados, cada vez más chicos
+    const elenco = ['lemi', 'nubi', 'luna', 'pixel', 'chispa', 'turbo', 'nova', 'rayo', 'profe', 'predi', 'cohetin'];
     const centro = 5;
     const figuras = elenco.map((n, i) => {
       const d = Math.abs(i - centro);
