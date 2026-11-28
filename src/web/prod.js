@@ -322,6 +322,7 @@
       <div class="cc-menu oculto" role="menu">
         <div class="cc-yo">${av()}<div><b class="cc-nom"></b><span class="cc-mail"></span></div></div>
         <div class="cc-sep"></div>
+        <a class="cc-op" role="menuitem" href="/panel/" id="enlacePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Mi panel</a>
         <a class="cc-op" role="menuitem" href="/privacidad/" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>Privacidad y mis datos</a>
         <button class="cc-op salir" role="menuitem" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>Cerrar sesión</button>
       </div>`;
@@ -352,11 +353,7 @@
     if (!perfil.consent_at) { try { await sb.from('profiles').update({ consent_at: localStorage.getItem('arena-consent') || new Date().toISOString() }).eq('id', s.user.id); } catch (e) {} }
     try { cuenta(s); } catch (e) {}
     await cargarAprendices();
-    if (!document.getElementById('enlacePanel')) {
-      const l = document.createElement('a'); l.id = 'enlacePanel'; l.href = '/panel/'; l.textContent = 'Mi panel';
-      l.style.cssText = 'position:fixed;top:12px;right:12px;z-index:60;text-decoration:none;font:700 14px var(--texto,system-ui);padding:9px 14px;border-radius:999px;background:var(--hoja,#fff);color:var(--tinta,#1E2A3A);box-shadow:0 4px 14px rgba(0,0,0,.18)';
-      document.body.appendChild(l);
-    }
+    // «Mi panel» va dentro del menú de la cuenta (círculo de arriba a la derecha)
     try { modo('inicio'); } catch (e) {}
   }
 
