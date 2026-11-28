@@ -1,4 +1,4 @@
-// La Arena · Worker de Cloudflare
+// Feynman · Worker de Cloudflare
 // Sirve la página (carpeta public/) y hace de intermediario seguro entre el navegador y n8n:
 //   - verifica que el usuario inició sesión con Supabase (JWT firmado, comprobado con JWKS)
 //   - limita la frecuencia por usuario (binding RATE_LIMITER)
@@ -118,8 +118,8 @@ async function telegramMensaje(env, msg) {
   }
   if (!v) {
     [v] = await supa(env, `chat_vinculos?canal=eq.telegram&chat_id=eq.${encodeURIComponent(chat)}&select=*&order=conectado_at.desc&limit=1`);
-    if (v && /^\/(salir|stop)\b/i.test(texto)) { await supa(env, `chat_vinculos?codigo=eq.${v.codigo}`, { method: 'PATCH', body: JSON.stringify({ chat_id: null }) }); return decir('Listo, me despido 👋 Para volver a entrenar, escanea otra vez el QR en La Arena.'); }
-    if (!v) return decir('¡Hola! 👋 Soy un aprendiz de La Arena. Para entrenarme, abre La Arena, entra a «Entrenar», elige «Telegram» y escanea el código QR.');
+    if (v && /^\/(salir|stop)\b/i.test(texto)) { await supa(env, `chat_vinculos?codigo=eq.${v.codigo}`, { method: 'PATCH', body: JSON.stringify({ chat_id: null }) }); return decir('Listo, me despido 👋 Para volver a entrenar, escanea otra vez el QR en Feynman.'); }
+    if (!v) return decir('¡Hola! 👋 Soy un aprendiz de Feynman. Para entrenarme, abre Feynman, entra a «Entrenar», elige «Telegram» y escanea el código QR.');
   }
   let audio = '', mime = '';
   const voz = msg.voice || msg.audio;
