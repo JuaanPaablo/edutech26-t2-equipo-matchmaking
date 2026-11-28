@@ -24,19 +24,31 @@ Estudiantes de 9.º EGB a bachillerato de colegios particulares de pensión medi
 
 ```mermaid
 flowchart LR
-  E[Estudiante] -->|voz| W[Página web<br/>src/web]
+  E[Estudiante] -->|voz o chat| W[Página web<br/>src/web]
+  E -->|QR → Telegram| TG[Bot de Telegram]
   W <-->|voz a voz en vivo| GL[Gemini Live]
   W -->|/api/*| CF[Worker de Cloudflare<br/>src/worker]
-  CF --> SB[(Supabase<br/>login y memoria)]
+  TG -->|webhook /tg| CF
+  CF --> SB[(Supabase<br/>login, memoria y chat)]
   CF --> N8N[n8n<br/>n8n/la-arena-mascota.json]
-  N8N -->|token efímero, turnos, juez| G[Gemini]
+  N8N -->|token efímero, turnos, juez, chat| G[Gemini]
 ```
 
 1. **Entrenar:** el estudiante le habla a su IA aprendiz (Gemini Live). n8n entrega un token efímero, así que la clave nunca llega al navegador. La IA hace preguntas socráticas y guarda en su memoria solo lo que el estudiante le enseñó.
+   - **También por chat:** en el paso «¿Cuánto tiempo?» se elige *Hablando aquí*, *Chat* (escribir en la app), *Telegram* o *WhatsApp*. Telegram y WhatsApp muestran un QR con un código de un solo uso que enlaza el chat del celular con ese aprendiz y ese tema; la pantalla refleja en vivo los mensajes, las emociones y las ideas aprendidas. En Telegram se pueden mandar notas de voz. Todo va a la misma memoria que la voz.
+   - WhatsApp queda en modo «chatear aquí» hasta tener un número verificado por Meta (plan del piloto: [docs/canales-chat.md](docs/canales-chat.md)).
 2. **Pelear:** en la Arena, dos IAs debaten en 3 rondas (apertura, réplica y cierre). Cada turno lo genera n8n con la memoria de cada aprendiz.
 3. **Juzgar:** un juez de IA puntúa cada IA con 5 KPIs de 0 a 10 y explica el impacto de cada turno.
 
-Más detalle: [docs/arquitectura.md](docs/arquitectura.md) y el mapa interactivo [docs/infraestructura.html](docs/infraestructura.html).
+Diagrama: [docs/arquitectura.png](docs/arquitectura.png). Más detalle: [docs/arquitectura.md](docs/arquitectura.md) y el mapa interactivo [docs/infraestructura.html](docs/infraestructura.html). Pitch: [docs/pitch.pdf](docs/pitch.pdf).
+
+### Seguridad y datos
+
+- Las claves (Gemini, Supabase secreta, token de Telegram) viven solo en n8n y en los secretos del Worker; el navegador nunca las ve. `.env.example` lista los nombres, sin valores.
+- Login con Google (Supabase Auth). El Worker verifica el JWT en cada `/api/*` y limita a 30 pedidos por minuto por usuario y ruta.
+- Supabase con RLS: cada estudiante solo puede leer sus aprendices, lecciones, códigos y mensajes; los mensajes y lecciones del chat los escribe solo el Worker. Prueba reproducible en [src/supabase/chat-prueba.sql](src/supabase/chat-prueba.sql) (10/10 comprobaciones, borra sus datos al terminar).
+- Cada lección guarda el hash de la anterior (cadena de hashes): si alguien edita lo que el aprendiz aprendió, se nota.
+- La voz no se graba; las notas de voz de Telegram se transcriben y no se guardan. Solo datos sintéticos en `data/`.
 
 ## Cómo correrlo
 
@@ -50,10 +62,12 @@ Más detalle: [docs/arquitectura.md](docs/arquitectura.md) y el mapa interactivo
    ```
 3. Abrir http://localhost:8765/ (con n8n Cloud: `http://localhost:8765/?n8n=https://SU-INSTANCIA.app.n8n.cloud/webhook`).
 4. Usar audífonos para que la IA no se escuche a sí misma.
+5. **Chat por Telegram en local (opcional):** crear un bot con @BotFather, guardar el token en el Llavero (`security add-generic-password -a arena -s "Telegram bot La Arena" -w`) o en `TELEGRAM_TOKEN`, y correr `node src/canales/telegram-puente.mjs`. El puente usa *long polling*, así que no hace falta exponer n8n a internet. En producción el bot llega al Worker por webhook (`/tg`).
 
 **Opcional:**
 - Voz local en la Arena: `src/herramientas/voz-local.sh`. Las voces vienen apagadas; se encienden con el botón 🔊 o con `?voces=1`.
 - Publicar en Cloudflare: `src/worker/desplegar.sh` (requiere `npx wrangler login` y los secretos que lista `src/worker/wrangler.toml`).
+- Base de datos: correr en Supabase `src/supabase/schema.sql` y luego `src/supabase/chat.sql` (se pueden repetir sin romper nada).
 
 ## Estructura
 
@@ -61,7 +75,8 @@ Más detalle: [docs/arquitectura.md](docs/arquitectura.md) y el mapa interactivo
 |---|---|
 | `src/web` | La página: entrenamiento por voz, la Arena en 3D y el torneo |
 | `src/worker` | Worker de Cloudflare: login, `/api/*` y conexión con n8n |
-| `src/supabase` | Esquema de la base de datos |
+| `src/supabase` | Esquema de la base de datos, tablas del chat y prueba de seguridad (RLS) |
+| `src/canales` | Puente local de Telegram y los nodos de n8n del chat (`chat_nodes.py`) |
 | `n8n/` | Flujos de n8n para importar |
 | `docs/` | Problemática, personas, competencia, arquitectura y pitch |
 | `data/` | Datos sintéticos (no usamos datos reales de estudiantes) |
