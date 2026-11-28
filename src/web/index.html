@@ -611,6 +611,7 @@ img.retrato{display:block;width:100%;height:100%;object-fit:contain;filter:drop-
 <link rel="stylesheet" href="torneo.css?v=5">
 <link rel="stylesheet" href="live.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<link rel="stylesheet" href="canales.css?v=1">
 </head>
 <body>
 <header class="barra">
@@ -662,10 +663,12 @@ img.retrato{display:block;width:100%;height:100%;object-fit:contain;filter:drop-
     <div class="lista-temas" id="listaTemas"></div>
     <form class="otro" id="formTema2" style="width:100%"><input class="campo" id="tema2" placeholder="O escribe otro problema…" maxlength="200" aria-label="Otro problema"><button class="btn-sec" type="submit">Usar</button></form></section>
   <section class="paso oculto" id="paso4"><h2>¿Cuánto tiempo?</h2><p class="ayuda">Al terminar, tu aprendiz se despide y queda listo para la Arena.</p>
+    <div class="via" id="via" role="tablist" aria-label="Por dónde entrenar"></div>
     <div class="tiempos" id="tiempos"></div>
     <div class="ficha" id="ficha"></div>
     <button class="hablar empezar" id="empezarYa" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Empezar a hablar</span></button>
-    <p class="pista">Usa audífonos para que tu aprendiz no se escuche a sí mismo. El navegador te pedirá el micrófono; si no puedes usarlo, podrás escribir.</p></section>
+    <p class="pista">Usa audífonos para que tu aprendiz no se escuche a sí mismo. El navegador te pedirá el micrófono; si no puedes usarlo, podrás escribir.</p>
+    <div class="via-chat oculto" id="viaChat" aria-live="polite"></div></section>
 </main>
 
 <div class="app oculto" id="vEntrenar">
@@ -1547,6 +1550,8 @@ pintarTemas(); pintarEleccion(); refrescar(); modo('inicio');
 <script src="sonido.js"></script>
 <script src="voz-arena.js"></script>
 <script src="live.js"></script>
+<script src="vendor/qr/qrcode.js"></script>
+<script src="canales.js?v=1"></script>
 <script type="module" src="arena3d.js"></script>
 </body>
 </html>
