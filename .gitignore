@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+.wrangler/
+src/worker/public/
+.env
+.env.*
+!.env.example
+.dev.vars*
+__pycache__/
+*.pyc
