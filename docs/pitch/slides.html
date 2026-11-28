@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arena</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800;900&family=Geist+Mono:wght@400;500&family=Gochi+Hand&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   TEMA: keynote cinemático. Cambia estas variables para cambiar todo.
+   ========================================================= */
+:root{
+  --stage-bg:#000; --slide-bg:#000;
+  --txt:#ffffff; --soft:#aab4cc; --mute:#5f6a86; --line:rgba(255,255,255,.10);
+  --glow:#1d2a55; --bad:#ff5a4e; --good:#4fd1a1; --hl:#7aa7ff;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+
+/* =========================================================
+   BASE OBLIGATORIA DE FRONTEND-SLIDES (escenario fijo 1920×1080)
+   ========================================================= */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg,#fff)}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg,#fff)}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+img,video,canvas,svg{max-width:100%;max-height:100%}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000}
+@media print{
+  html,body{width:1920px;height:auto;overflow:visible;background:#fff}
+  .deck-viewport{position:static;overflow:visible;background:#fff}
+  .deck-stage{position:static;width:auto;height:auto;transform:none!important;background:none}
+  .slide{position:relative;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:1920px;height:1080px;break-after:page;page-break-after:always}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .deck-controls{display:none!important}
+  .r,.w span{opacity:1!important;filter:none!important;transform:none!important}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important}}
+
+/* =========================================================
+   SISTEMA VISUAL
+   ========================================================= */
+.slide{font-family:'Schibsted Grotesk',sans-serif;color:var(--txt);background:radial-gradient(60% 70% at 50% 125%,var(--glow) 0%,#000 62%)}
+.slide.left{background:radial-gradient(55% 80% at 0% 120%,var(--glow) 0%,#000 60%)}
+.slide.right{background:radial-gradient(55% 80% at 100% 120%,var(--glow) 0%,#000 60%)}
+.pad{position:absolute;inset:110px 140px}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 160px}
+.foot{position:absolute;left:140px;right:140px;bottom:52px;display:flex;justify-content:space-between;font-size:20px;color:var(--mute)}
+h1,h2{margin:0;font-weight:800;letter-spacing:-3px;line-height:1.02}
+h1{font-size:112px}
+h2{font-size:84px;letter-spacing:-2.5px}
+.lead{font-size:38px;line-height:1.42;color:var(--soft);font-weight:500;max-width:1250px}
+.mono{font-family:'Geist Mono',monospace}
+.grad{background:linear-gradient(180deg,#fff 30%,#7d8aa8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.num{font-weight:900;letter-spacing:-10px;line-height:.9}
+.src{position:absolute;left:140px;bottom:52px;font-size:18px;color:var(--mute);max-width:1300px}
+
+/* Entradas: cada .r aparece al entrar en la lámina, con retraso por --d */
+.r{opacity:0;filter:blur(12px);transform:translateY(26px);transition:opacity .9s var(--ease),filter .9s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--d,0) * 1s)}
+.visible .r{opacity:1;filter:none;transform:none}
+/* Titulares palabra por palabra */
+.w span{display:inline-block;opacity:0;filter:blur(14px);transform:translateY(30px)}
+.visible .w span{animation:word .7s var(--ease) forwards}
+@keyframes word{to{opacity:1;filter:none;transform:none}}
+
+/* --- Lámina 1: el 10/10 que se desvanece --- */
+.ten{font-weight:900;font-size:420px;line-height:.9;letter-spacing:-18px}
+.ten small{font-size:120px;letter-spacing:-4px;vertical-align:top}
+.s1 .stack{opacity:0}
+.s1.visible .stack{animation:tenIn 1.2s var(--ease) .2s both,tenOut .9s ease 2.6s forwards}
+@keyframes tenIn{from{opacity:0;transform:scale(1.25);filter:blur(20px)}to{opacity:1;transform:none;filter:none}}
+@keyframes tenOut{from{opacity:1}to{opacity:0;transform:scale(.92);filter:blur(10px)}}
+
+
+/* --- Lámina 0a: el aula de hoy --- */
+.s0a{background:radial-gradient(70% 60% at 50% 110%,#16203f 0%,#000 65%)}
+.aula{position:absolute;inset:0;width:1920px;height:1080px}
+.chalk{font-family:'Gochi Hand',cursive;fill:#e9efe9;font-size:56px;opacity:.92}
+.chalk.sm{font-size:40px;opacity:.75}
+.s0a .chalk{opacity:0}
+.s0a.visible .chalk{animation:chalkIn .6s ease forwards}
+.s0a.visible .chalk.sm{animation-delay:.5s}.s0a.visible .chalk.sm+.chalk.sm{animation-delay:.9s}
+@keyframes chalkIn{to{opacity:.85}}
+.s0a.visible .arm{transform-origin:45px 120px;animation:point 2.4s ease-in-out 1s infinite}
+@keyframes point{50%{transform:rotate(-8deg)}}
+.bot{opacity:0;transform-box:fill-box;transform-origin:50% 100%}
+.s0a.visible .bot{animation:botIn .5s cubic-bezier(.2,.9,.3,1.3) forwards}
+@keyframes botIn{from{opacity:0;transform:translateY(30px) scale(.6)}to{opacity:1;transform:none}}
+.bot .eye{animation:blinkB 3.5s infinite}
+@keyframes blinkB{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.kid{opacity:0}
+.s0a.visible .kid{animation:fadeK .8s ease forwards}
+@keyframes fadeK{to{opacity:1}}
+.glow{opacity:.0}
+.s0a.visible .glow{animation:glowP 2.2s ease-in-out infinite}
+@keyframes glowP{0%,100%{opacity:.35}50%{opacity:.85}}
+.aula-cap{position:absolute;left:0;right:0;bottom:44px;text-align:center;font-size:40px;font-weight:700;letter-spacing:-.5px;color:#fff}
+
+/* --- Lámina 0b: la esquela colgada --- */
+.s0b{background:radial-gradient(50% 60% at 50% 40%,#111827 0%,#000 75%)}
+.wall{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;padding-top:70px}
+.pin{position:absolute;top:58px;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a80,#b3261e);box-shadow:0 4px 10px rgba(0,0,0,.6);z-index:3}
+.esquela{position:relative;width:900px;background:#f4f4f2;color:#111;padding:26px;box-shadow:0 40px 90px rgba(0,0,0,.7);transform-origin:50% 0;opacity:0}
+.s0b.visible .esquela{animation:hang 2.6s cubic-bezier(.3,.7,.3,1) .2s forwards}
+@keyframes hang{0%{opacity:0;transform:translateY(-120px) rotate(-14deg)}25%{opacity:1;transform:translateY(0) rotate(9deg)}45%{transform:rotate(-5deg)}65%{transform:rotate(3deg)}82%{transform:rotate(-1.4deg)}100%{opacity:1;transform:rotate(-1deg)}}
+.eq-in{border:7px solid #111;outline:2px solid #111;outline-offset:-16px;padding:56px 70px 52px;text-align:center;font-family:'Cormorant Garamond',serif}
+.tape{position:absolute;top:-18px;width:150px;height:40px;background:rgba(235,230,200,.55);box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.t1{left:60px;transform:rotate(-8deg)}.t2{right:60px;transform:rotate(7deg)}
+.eq-top{font-size:40px;letter-spacing:10px;font-weight:600;margin:0}
+.eq-pre{font-size:30px;font-style:italic;margin:26px 0 10px;color:#333}
+.eq-name{font-family:'Cormorant Garamond',serif;font-size:76px;line-height:1;letter-spacing:-1px;font-weight:700;margin:0;color:#000}
+.eq-dates{font-size:32px;margin:14px 0 26px;letter-spacing:2px}
+.eq-body{font-size:29px;line-height:1.38;margin:0 0 14px;color:#222}
+.eq-foot{font-size:24px;font-style:italic;margin:24px 0 0;color:#555;border-top:1px solid #999;padding-top:18px}
+
+/* --- Cifras grandes --- */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:120px;width:100%;max-width:1500px}
+.pair .num{font-size:300px}
+.pair p{font-size:34px;line-height:1.35;color:var(--soft);margin:18px 0 0}
+.bad{color:var(--bad)}.good{color:var(--good)}
+
+/* --- Pasos (secuencia real) --- */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:90px;border-top:1px solid var(--line)}
+.step{padding:40px 40px 0 0}
+.step .k{font-family:'Geist Mono',monospace;font-size:22px;color:var(--hl)}
+.step h3{font-size:64px;letter-spacing:-1.5px;margin:18px 0 16px;font-weight:800}
+.step p{font-size:32px;line-height:1.4;color:var(--soft);margin:0}
+
+/* --- Maquetas de la app --- */
+.split{display:grid;grid-template-columns:1fr 820px;gap:100px;align-items:center;height:100%}
+.phone{width:440px;height:860px;border-radius:64px;background:#0d0f14;border:10px solid #1c1f27;box-shadow:0 40px 120px rgba(29,42,85,.65);position:relative;overflow:hidden;margin:0 auto}
+.phone .bar{height:120px;background:#151922;display:flex;align-items:flex-end;gap:16px;padding:0 26px 18px;border-bottom:1px solid #222836}
+.phone .bar b{font-size:24px}.phone .bar span{font-size:17px;color:#7e8aa6;display:block}
+.av{width:52px;height:52px;border-radius:50%;background:conic-gradient(#ff7a59,#9b5cff,#38d6e6,#ff7a59);position:relative;flex:none}
+.av::after{content:"";position:absolute;inset:5px;border-radius:50%;background:#1a1530}
+.av i{position:absolute;top:19px;width:6px;height:10px;border-radius:3px;background:#fff;z-index:1}
+.av i:first-child{left:17px}.av i:last-child{right:17px}
+.msgs{padding:22px 18px;display:flex;flex-direction:column;gap:14px}
+.m{max-width:80%;padding:14px 18px;border-radius:20px;font-size:19px;line-height:1.38}
+.m.ai{background:#1f2433;border-bottom-left-radius:6px}
+.m.me{align-self:flex-end;background:#2b5bd7;border-bottom-right-radius:6px}
+.m.sys{align-self:center;max-width:92%;background:rgba(255,90,78,.12);border:1px solid rgba(255,90,78,.45);font-size:17px;border-radius:14px}
+.m .cite{font-family:'Geist Mono',monospace;font-size:15px;color:var(--hl)}
+.m.voice{display:flex;align-items:center;gap:10px}
+.wave{display:flex;gap:3px;align-items:center}.wave i{width:4px;background:#cfe0ff;border-radius:2px}
+.lvl{position:absolute;left:18px;right:18px;bottom:26px;background:#151922;border-radius:18px;padding:14px 18px;font-size:17px;color:#9fb0d6;display:flex;justify-content:space-between;align-items:center}
+.lvl .b{flex:1;height:10px;background:#252b3a;border-radius:6px;margin:0 14px;overflow:hidden}
+.lvl .b i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9b5cff,#38d6e6);transition:width 1.4s var(--ease) 1.4s}
+.visible .lvl .b i{width:62%}
+
+/* Arena VS */
+.arena{display:grid;grid-template-columns:1fr 200px 1fr;align-items:start;margin-top:70px}
+.fighter .nm{font-size:50px;font-weight:800;letter-spacing:-1px}
+.fighter .who{font-size:24px;color:var(--mute);margin-top:6px}
+.fighter .sbar{height:26px;background:#141a2e;border-radius:4px;margin-top:30px;overflow:hidden}
+.fighter .sbar i{display:block;height:100%;width:0;transition:width 1.4s var(--ease) 1s}
+.f1 .sbar i{background:linear-gradient(90deg,#3d7bff,#9cc0ff)}
+.f2{text-align:right}.f2 .sbar i{background:linear-gradient(270deg,#b066ff,#e0b8ff);margin-left:auto}
+.visible .f1 .sbar i{width:82%}.visible .f2 .sbar i{width:67%}
+.kp{display:grid;grid-template-columns:auto auto;gap:10px 30px;margin-top:28px;font-size:24px;color:var(--soft)}
+.f2 .kp{justify-content:end}
+.kp b{color:#fff;font-weight:700;font-family:'Geist Mono',monospace}
+.vs{font-size:150px;font-weight:900;text-align:center;letter-spacing:-6px;line-height:1}
+.visible .vs{animation:slam .5s cubic-bezier(.2,.8,.3,1.3) .5s both}
+@keyframes slam{from{opacity:0;transform:scale(3)}to{opacity:1;transform:none}}
+.debate{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:60px}
+.quote{font-size:27px;line-height:1.45;color:var(--soft);border-left:3px solid var(--line);padding-left:26px}
+.quote b{color:#fff;font-weight:600}
+.verdict{margin-top:56px;font-size:32px;display:flex;gap:18px;align-items:baseline}
+.verdict .mono{font-size:22px;color:var(--hl)}
+
+/* Tablero del docente */
+.browser{width:100%;border-radius:22px;background:#0b0e15;border:1px solid #1e2433;box-shadow:0 40px 120px rgba(29,42,85,.55);overflow:hidden}
+.browser .top{height:56px;background:#121621;display:flex;align-items:center;gap:10px;padding:0 22px;border-bottom:1px solid #1e2433}
+.browser .top i{width:14px;height:14px;border-radius:50%;background:#2a3142}
+.browser .top span{margin-left:20px;font-family:'Geist Mono',monospace;font-size:17px;color:#6c7794}
+.dash{padding:34px 40px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.tile{background:#11151f;border:1px solid #1e2433;border-radius:16px;padding:22px 26px}
+.tile .t{font-size:19px;color:#7e8aa6}.tile .v{font-size:56px;font-weight:800;letter-spacing:-2px;margin-top:6px}
+.tbl{grid-column:1/4;border-collapse:collapse;width:100%;font-size:22px}
+.tbl th{text-align:left;color:#7e8aa6;font-weight:500;padding:12px 14px;border-bottom:1px solid #1e2433}
+.tbl td{padding:14px;border-bottom:1px solid #161b27}
+.chip{display:inline-block;padding:4px 12px;border-radius:99px;font-size:18px;font-weight:600}
+.chip.ok{background:rgba(79,209,161,.14);color:var(--good)}.chip.no{background:rgba(255,90,78,.14);color:var(--bad)}.chip.mid{background:rgba(122,167,255,.14);color:var(--hl)}
+
+/* Flujo n8n */
+.flow{display:flex;align-items:center;gap:22px;margin-top:80px}
+.node{flex:1;border:1px solid var(--line);border-radius:18px;padding:28px 18px;text-align:center;background:rgba(255,255,255,.02)}
+.node b{display:block;font-size:30px;letter-spacing:-.5px}.node span{display:block;font-size:20px;color:var(--mute);margin-top:8px}
+.node.todo{border-style:dashed;color:var(--mute)}.node.todo span{color:var(--mute)}
+.node.hot{border-color:rgba(122,167,255,.6);background:rgba(122,167,255,.07)}
+.arr{color:var(--mute);font-size:30px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:70px;margin-top:80px}
+.trio h3{font-size:38px;margin:0 0 14px;letter-spacing:-1px}
+.trio p{font-size:27px;line-height:1.45;color:var(--soft);margin:0}
+
+/* Competencia */
+.vsrow{display:grid;grid-template-columns:420px 1fr 1fr;border-bottom:1px solid var(--line);padding:28px 0;font-size:30px;align-items:baseline}
+.vsrow.h{color:var(--mute);font-size:22px;padding-top:0}
+.vsrow b{font-weight:700}.vsrow .us{color:#fff}.vsrow .them{color:var(--mute)}
+
+/* Moat */
+.moat{display:grid;grid-template-columns:1fr 1fr;gap:56px 120px;margin-top:80px}
+.moat h3{font-size:40px;margin:0 0 12px;letter-spacing:-1px}
+.moat p{font-size:27px;line-height:1.45;color:var(--soft);margin:0}
+
+.ph{color:#ffd9a8;border-bottom:2px dashed rgba(255,190,110,.6)}
+.team{display:grid;grid-template-columns:repeat(4,1fr);gap:40px;margin-top:100px;text-align:left;width:100%;max-width:1600px}
+.team b{display:block;font-size:30px}.team span{font-size:22px;color:var(--mute)}
+
+/* Controles fuera del escenario */
+.deck-controls{display:flex;gap:10px;align-items:center;font:14px 'Geist Mono',monospace;color:#5f6a86;opacity:.0;transition:opacity .3s}
+body:hover .deck-controls{opacity:1}
+.deck-controls button{background:#11151f;color:#cfd6ea;border:1px solid #232a3b;border-radius:8px;width:36px;height:32px;cursor:pointer}
+.progress{position:fixed;left:0;top:0;height:3px;background:linear-gradient(90deg,#3d7bff,#9cc0ff);z-index:1000;transition:width .4s}
+.notes{position:fixed;left:16px;bottom:16px;max-width:44vw;font:14px/1.4 'Geist Mono',monospace;color:#cfd6ea;background:rgba(10,12,18,.9);border:1px solid #232a3b;border-radius:10px;padding:10px 14px;z-index:1000;display:none}
+body.show-notes .notes{display:block}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck-viewport"><div class="deck-stage" id="stage">
+
+<!-- 0a · LA CLASE DE HOY -->
+<section class="slide s0a" data-notes="No digas nada los primeros 3 segundos. Luego: 'Así se ve hoy una clase. El profesor enseña, ChatGPT atiende… y los estudiantes están atrás, en el celular.'">
+  <svg class="aula" viewBox="0 0 1920 1080" aria-label="Un aula: el profesor frente a la pizarra, en los pupitres hay chatbots sentados y los estudiantes están al fondo mirando el celular">
+    <defs>
+      <radialGradient id="phoneGlow"><stop offset="0" stop-color="#9cc0ff" stop-opacity=".9"/><stop offset="1" stop-color="#9cc0ff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="board" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#16251f"/><stop offset="1" stop-color="#0f1a16"/></linearGradient>
+    </defs>
+    <!-- pizarra -->
+    <rect x="560" y="70" width="800" height="300" rx="10" fill="url(#board)" stroke="#2a3a33" stroke-width="10"/>
+    <text class="chalk" x="960" y="170" text-anchor="middle">Examen de Biología</text>
+    <text class="chalk sm" x="960" y="240" text-anchor="middle">1. Explica la fotosíntesis</text>
+    <text class="chalk sm" x="960" y="300" text-anchor="middle">2. ¿Por qué es importante?</text>
+    <!-- profesor -->
+    <g class="teacher" transform="translate(430 170)">
+      <circle cx="0" cy="40" r="38" fill="#cfd6ea"/>
+      <path d="M-62 210 Q-60 95 0 92 Q60 95 62 210 Z" fill="#cfd6ea"/>
+      <path class="arm" d="M45 120 L150 40" stroke="#cfd6ea" stroke-width="22" stroke-linecap="round"/>
+    </g>
+    <g id="desks"></g>
+    <!-- estudiantes al fondo con el celular -->
+    <g id="kids"></g>
+    <text class="tagline" x="960" y="1030" text-anchor="middle"></text>
+  </svg>
+  <div class="aula-cap r" style="--d:3.6">El profesor enseña. ChatGPT atiende. Los estudiantes, al fondo, en el celular.</div>
+</section>
+
+<!-- 0b · ESQUELA -->
+<section class="slide s0b" data-notes="Lee la esquela despacio, con tono solemne. Luego pasa a la frase.">
+  <div class="wall">
+    <div class="pin"></div>
+    <div class="esquela">
+      <div class="tape t1"></div><div class="tape t2"></div>
+      <div class="eq-in">
+        <p class="eq-top">Q. E. P. D.</p>
+        <p class="eq-pre">Con profundo pesar, la comunidad educativa<br>anuncia el fallecimiento de</p>
+        <h2 class="eq-name">la evaluación como la conocíamos</h2>
+        <p class="eq-dates">siglo XIX — 2026</p>
+        <p class="eq-body">Falleció tras una larga enfermedad: tareas copiadas, exámenes que solo miden memoria y notas que ya no dicen quién aprendió.</p>
+        <p class="eq-body">Le sobrevive ChatGPT, que sigue entregando sus tareas con 10/10.</p>
+        <p class="eq-foot">Sus deudos: 8 de cada 10 estudiantes que no alcanzan el nivel básico en matemáticas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 1 · GANCHO -->
+<section class="slide s1" data-notes="La frase. Pausa larga después de 'se rompió'.">
+  <div class="center">
+    <h1 class="w" data-delay=".3">El sistema con el que hoy se evalúa al estudiante se rompió.</h1>
+    <p class="lead r" style="--d:1.9;margin-top:56px">Construimos la infraestructura de evaluación de la era de la IA: el estudiante entrena a su IA, la IA compite y lo que se mide es cómo piensa él.</p>
+  </div>
+  <div class="foot r" style="--d:2.3"><span>Arena</span><span>Equipo Matchmaking — Hackathon EduTech Eight Academy by n8n — Quito</span></div>
+</section>
+
+<!-- 2 · PROBLEMA: PISA -->
+<section class="slide" data-notes="Dato duro primero. 'Y no es solo lo público.'">
+  <div class="center">
+    <div class="num grad r" style="font-size:340px">8 de 10</div>
+    <p class="lead r" style="--d:.5;margin-top:30px;font-size:44px;color:#fff">estudiantes de 15 años en Ecuador no alcanzan el nivel básico en matemáticas.</p>
+    <p class="lead r" style="--d:1;margin-top:26px">En lectura, 6 de cada 10. Y no es solo lo público: el promedio de los colegios particulares apenas supera ese umbral.</p>
+  </div>
+  <div class="src r" style="--d:1.4">OCDE, PISA 2025 · verificar cifras antes del pitch</div>
+</section>
+
+<!-- 3 · NO ES ATENCIÓN -->
+<section class="slide left" data-notes="Desmonta el mito antes de que alguien lo diga.">
+  <div class="center">
+    <h2 class="r" style="color:var(--mute);font-size:64px;letter-spacing:-1.5px"><s>No pueden concentrarse más de 15 minutos.</s></h2>
+    <p class="lead r" style="--d:.5;font-size:26px;margin-top:16px;color:var(--mute)">Un mito que la investigación no respalda.</p>
+    <h1 class="w" data-delay="1.2" style="margin-top:80px">El problema es que aprenden de forma pasiva.</h1>
+    <p class="lead r" style="--d:2.4;margin-top:40px">Escuchan, copian y, cada vez más, le piden a la IA que haga la tarea.</p>
+  </div>
+  <div class="src">Bradbury, Advances in Physiology Education, 2016</div>
+</section>
+
+<!-- 4 · COSTO DE LA PASIVIDAD -->
+<section class="slide" data-notes="Dos cifras. Remata con el mercado laboral.">
+  <div class="center">
+    <div class="pair">
+      <div class="r"><div class="num bad" style="font-size:240px">+55%</div><p>más estudiantes reprueban con clase expositiva que con aprendizaje activo.</p></div>
+      <div class="r" style="--d:.5"><div class="num bad" style="font-size:240px">−17%</div><p>en el examen para quienes usaron ChatGPT sin restricciones.</p></div>
+    </div>
+    <p class="lead r" style="--d:1.2;margin-top:90px;color:#fff">Y el mercado laboral les va a exigir trabajar con IA de forma crítica. Casi nadie se lo está enseñando.</p>
+  </div>
+  <div class="src">Freeman et al., PNAS 2014 · Bastani et al., PNAS 2025</div>
+</section>
+
+<!-- 5 · USUARIO -->
+<section class="slide right" data-notes="Cita REAL de la entrevista. No inventar.">
+  <div class="pad" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="r mono" style="font-size:24px;color:var(--hl);margin:0 0 40px">Lo que escuchamos</p>
+    <h2 class="r" style="--d:.3;font-weight:700;max-width:1500px">«<span class="ph">cita textual del docente o estudiante entrevistado</span>»</h2>
+    <p class="lead r" style="--d:.8;margin-top:40px"><span class="ph">nombre, rol, colegio</span> — entrevista del 27 de noviembre de 2026</p>
+    <p class="lead r" style="--d:1.2;margin-top:90px;font-size:32px">Lucía, docente tutora en Quito, tiene 120 estudiantes. Recibe tareas perfectas y exámenes que se caen. No sabe quién entendió y quién copió.</p>
+  </div>
+</section>
+
+<!-- 6 · INVERTIMOS LA RELACIÓN -->
+<section class="slide" data-notes="La idea central en una línea. Silencio después.">
+  <div class="center">
+    <p class="lead r" style="font-size:40px;color:var(--mute)">Hoy la IA le hace la tarea al estudiante.</p>
+    <h1 class="w" data-delay=".8" style="margin-top:40px;font-size:128px">Nosotros lo invertimos: el estudiante le enseña a la IA.</h1>
+    <p class="lead r" style="--d:2.4;margin-top:50px">Enseñar a otro es una de las formas mejor documentadas de aprender.</p>
+  </div>
+</section>
+
+<!-- 7 · CÓMO SE USA (4 pasos) -->
+<section class="slide left" data-notes="Es una secuencia real: por eso va numerada.">
+  <div class="pad" style="display:flex;flex-direction:column;justify-content:center">
+    <h2 class="r">Cómo se usa</h2>
+    <div class="steps">
+      <div class="step r" style="--d:.3"><div class="k">1</div><h3>Aprende</h3><p>Con un tutor socrático que pregunta en lugar de responder.</p></div>
+      <div class="step r" style="--d:.6"><div class="k">2</div><h3>Enseña</h3><p>Le explica el tema a Pixel, una IA novata que solo sabe lo que él le enseñó.</p></div>
+      <div class="step r" style="--d:.9"><div class="k">3</div><h3>Compite</h3><p>Su IA debate con las de sus compañeros. Gana la mejor enseñada.</p></div>
+      <div class="step r" style="--d:1.2"><div class="k">4</div><h3>Se mide</h3><p>Un evaluador puntúa cómo razona y le dice en qué falló.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · APP: PIPO -->
+<section class="slide right" data-notes="Muestra la prueba contrafáctica: si le enseñas algo falso, lo repite.">
+  <div class="pad"><div class="split">
+    <div>
+      <p class="r mono" style="font-size:24px;color:var(--hl);margin:0 0 30px">Pantalla 1 · Le hablas a tu mascota</p>
+      <h2 class="r" style="--d:.2">Pixel solo sabe lo que tú le enseñas.</h2>
+      <p class="lead r" style="--d:.5;margin-top:36px;font-size:32px">Le explicas en voz alta, con tiempo limitado. Pixel pregunta como tutor socrático, se equivoca a propósito y guarda lo que entendió. Así crece: 🥚 → 🐣 → 🐥 → 🐤 → 🦉.</p>
+    </div>
+    <div class="phone r" style="--d:.4">
+      <div class="bar"><div class="av"><i></i><i></i></div><div><b>Pixel 🐥</b><span>Fotosíntesis · quedan 6:40</span></div></div>
+      <div class="msgs">
+        <div class="m ai">Hola, soy Pixel. No sé qué es la fotosíntesis. ¿Me explicas?</div>
+        <div class="m me voice">🎙️ <span class="wave"><i style="height:10px"></i><i style="height:22px"></i><i style="height:14px"></i><i style="height:26px"></i><i style="height:12px"></i><i style="height:20px"></i><i style="height:8px"></i></span> «Las plantas usan la luz para fabricar su comida…»</div>
+        <div class="m ai">¡Ah! Entonces las plantas comen tierra, ¿no?</div>
+        <div class="m me">No, Pixel. La tierra les da agua y minerales; el alimento lo fabrican con luz.</div>
+        <div class="m ai">Gracias por corregirme. Guardado: la planta fabrica su alimento con luz <span class="cite">[n2]</span>.</div>
+        <div class="m sys" style="background:rgba(79,209,161,.12);border-color:rgba(79,209,161,.45)">Corregiste un error de Pixel: +2 puntos</div>
+      </div>
+      <div class="lvl">🐥 Nivel 3<span class="b"><i></i></span>62%</div>
+    </div>
+  </div></div>
+</section>
+
+<!-- 9 · APP: ARENA -->
+<section class="slide" data-notes="Aquí el 'wow'. En la demo, dos personas del jurado entrenan a sus IAs.">
+  <div class="pad">
+    <p class="r mono" style="font-size:24px;color:var(--hl);margin:0">Pantalla 2 · La Arena · ¿Cómo bajar la deserción en un colegio de Quito?</p>
+    <div class="arena">
+      <div class="fighter f1 r" style="--d:.2"><div class="nm">Pixel 🦉</div><div class="who">entrenado por Mateo, 16 años</div><div class="sbar"><i></i></div>
+        <div class="kp"><span>Razonamiento</span><b>82</b><span>Fidelidad</span><b>1,0</b><span>Evidencia</span><b>3 notas</b></div></div>
+      <div class="vs grad">VS</div>
+      <div class="fighter f2 r" style="--d:.2"><div class="nm">Bit 🐤</div><div class="who">entrenado por Sofía, 15 años</div><div class="sbar"><i></i></div>
+        <div class="kp"><span>Razonamiento</span><b>67</b><span>Fidelidad</span><b>0,9</b><span>Evidencia</span><b>1 nota</b></div></div>
+    </div>
+    <div class="debate">
+      <div class="quote r" style="--d:1.4"><b>Pixel:</b> «Mateo me enseñó que avisar a la familia a tiempo baja los cursos reprobados. Propongo un mensaje semanal con una acción concreta.»</div>
+      <div class="quote r" style="--d:1.8"><b>Bit:</b> «¿Y si la familia no responde? Sofía me enseñó que el tutor debe llamar primero a los de mayor riesgo.»</div>
+    </div>
+    <div class="verdict r" style="--d:2.4"><span class="mono">Evaluador</span> Gana Pixel: más evidencia y respondió al contraargumento. Sofía: a Bit le faltó explicar cómo elegir a quién llamar.</div>
+  </div>
+</section>
+
+<!-- 10 · APP: TABLERO -->
+<section class="slide left" data-notes="Esto es lo que compra el colegio: saber quién entendió.">
+  <div class="pad" style="display:flex;flex-direction:column;justify-content:center">
+    <p class="r mono" style="font-size:24px;color:var(--hl);margin:0 0 20px">Pantalla 3 · Tablero del docente</p>
+    <h2 class="r" style="--d:.1;font-size:66px;margin-bottom:44px">En 10 minutos, Lucía sabe quién entendió.</h2>
+    <div class="browser r" style="--d:.4">
+      <div class="top"><i></i><i></i><i></i><span>arena.app / 2.º bachillerato B / Biología</span></div>
+      <div class="dash">
+        <div class="tile"><div class="t">Comprensión media del curso</div><div class="v">71%</div></div>
+        <div class="tile"><div class="t">Errores que detectaron en la IA</div><div class="v">48</div></div>
+        <div class="tile"><div class="t">Necesitan ayuda esta semana</div><div class="v bad">4</div></div>
+        <table class="tbl">
+          <tr><th>Estudiante</th><th>Tema</th><th>Comprensión</th><th>Fidelidad</th><th>Arena</th><th>Siguiente paso</th></tr>
+          <tr><td>Mateo R.</td><td>Fotosíntesis</td><td><span class="chip ok">86%</span></td><td>1,0</td><td>3 victorias</td><td>Reto avanzado</td></tr>
+          <tr><td>Sofía P.</td><td>Fotosíntesis</td><td><span class="chip mid">64%</span></td><td>0,9</td><td>1 victoria</td><td>Repasar fase luminosa</td></tr>
+          <tr><td>Daniel C.</td><td>Fotosíntesis</td><td><span class="chip no">31%</span></td><td>0,6</td><td>—</td><td>Hablar con él hoy</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · CÓMO FUNCIONA (n8n) -->
+<section class="slide" data-notes="La defiende Juan Pablo o Erik: por qué n8n, qué verifica y qué pasa si falla.">
+  <div class="pad">
+    <h2 class="r">Cómo funciona, en n8n</h2>
+    <div class="flow r" style="--d:.3">
+      <div class="node"><b>Micrófono</b><span>página web</span></div><span class="arr">→</span>
+      <div class="node"><b>Gemini Live</b><span>voz a voz</span></div><span class="arr">→</span>
+      <div class="node hot"><b>Memoria</b><span>solo lo enseñado</span></div><span class="arr">→</span>
+      <div class="node hot"><b>Arena</b><span>2 rondas</span></div><span class="arr">→</span>
+      <div class="node"><b>Evaluador</b><span>KPIs en JSON</span></div><span class="arr">→</span>
+      <div class="node todo"><b>Elo y tablero</b><span>pendiente</span></div>
+    </div>
+    <div class="trio">
+      <div class="r" style="--d:.7"><h3>Qué verifica</h3><p>Fidelidad: lo que la mascota dice tiene que salir de lo que le enseñaron. En camino: un detector que marca la copia si dos mascotas tienen notas casi iguales.</p></div>
+      <div class="r" style="--d:1"><h3>Sus límites</h3><p>Controlamos el conocimiento, no la inteligencia: Pixel razona con el modelo. El juez puede fallar, por eso la final la decide un humano.</p></div>
+      <div class="r" style="--d:1.3"><h3>Si falla</h3><p>Reintenta una vez. Si vuelve a fallar, Pixel dice «no me enseñaron eso». Nunca inventa.</p></div>
+    </div>
+  </div>
+  <div class="src">Zhou et al., EMNLP 2023 (prompts fieles al contexto) · RAGAS (métrica de fidelidad)</div>
+</section>
+
+<!-- 12 · ¿ESO YA EXISTE? -->
+<section class="slide right" data-notes="Respuesta lista para 'eso ya existe'.">
+  <div class="pad">
+    <h2 class="r">¿Eso ya existe?</h2>
+    <div style="margin-top:60px">
+      <div class="vsrow h r" style="--d:.2"><span></span><span>Lo que hacen</span><span>Nosotros</span></div>
+      <div class="vsrow r" style="--d:.4"><b>ChatGPT, Gemini</b><span class="them">Hacen la tarea por ti</span><span class="us">Tú le haces la tarea a la IA</span></div>
+      <div class="vsrow r" style="--d:.6"><b>Khanmigo</b><span class="them">Tutor que sabe, en inglés</span><span class="us">IA que no sabe, en español</span></div>
+      <div class="vsrow r" style="--d:.8"><b>Duolingo</b><span class="them">Mide constancia</span><span class="us">Mide comprensión</span></div>
+      <div class="vsrow r" style="--d:1"><b>Kaggle, hackathons</b><span class="them">Gana el que programa</span><span class="us">Gana el que razona</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 · MOAT -->
+<section class="slide left" data-notes="'Todos tienen IA.' Dilo tú antes que el jurado.">
+  <div class="pad">
+    <h2 class="r">Todos tienen IA. Esto no se copia.</h2>
+    <div class="moat">
+      <div class="r" style="--d:.3"><h3>Cómo piensa cada estudiante</h3><p>Semana a semana: qué entendió, en qué falló, cuánto sostuvo la atención. Con el tiempo, lo conocemos mejor.</p></div>
+      <div class="r" style="--d:.5"><h3>Problemas reales con KPIs</h3><p>Un banco de retos de colegios, empresas y ciudades. Cada reto nuevo hace la Arena más valiosa.</p></div>
+      <div class="r" style="--d:.7"><h3>La cultura de cada colegio</h3><p>Cada colegio orienta su IA hacia su perfil de egreso. Cambiar de proveedor obliga a rehacerlo.</p></div>
+      <div class="r" style="--d:.9"><h3>Evidencia con grupo de control</h3><p>Demostrar el efecto en colegios ecuatorianos. Un modelo genérico no la tiene.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 · NEGOCIO Y TRACCIÓN -->
+<section class="slide" data-notes="Diego defiende negocio. Llenar con números REALES de hoy.">
+  <div class="pad" style="display:grid;grid-template-columns:1.1fr 1fr;gap:120px;align-items:center">
+    <div>
+      <h2 class="r">Quién paga</h2>
+      <p class="lead r" style="--d:.3;margin-top:44px;font-size:32px"><b style="color:#fff">Colegios:</b> <span class="ph">USD 1,50</span> por estudiante al mes, para medir competencias que hoy nadie mide.</p>
+      <p class="lead r" style="--d:.5;margin-top:26px;font-size:32px"><b style="color:#fff">Empresas:</b> publican sus problemas reales y ven quién piensa mejor y quién encaja con su cultura.</p>
+      <p class="lead r" style="--d:.7;margin-top:26px;font-size:32px"><b style="color:#fff">Universidades:</b> admisiones y becas por razonamiento demostrado.</p>
+    </div>
+    <div>
+      <div class="r" style="--d:.9"><div class="num grad" style="font-size:220px"><span class="ph">N</span></div><p class="lead" style="font-size:30px">personas entrenaron a su IA durante este hackathon</p></div>
+      <p class="lead r" style="--d:1.2;margin-top:50px;font-size:30px"><b style="color:#fff">Piloto:</b> <span class="ph">Eight Academy, enero a marzo de 2027, en su aula inmersiva</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 · CIERRE -->
+<section class="slide" data-notes="Repite la idea. Termina antes de los 3 minutos (es criterio de desempate).">
+  <div class="center">
+    <h1 class="w" data-delay=".3">Si la IA ya sabe todo, lo que hay que medir es cómo piensa el estudiante.</h1>
+    <p class="lead r" style="--d:2.2;margin-top:60px">Pedimos: un piloto en Eight Academy en enero, mentoría de producto y el viaje a Silicon Valley.</p>
+    <div class="team r" style="--d:2.8">
+      <div><b>Diego Peñaloza</b><span>Negocio, comportamiento y pitch</span></div>
+      <div><b>Juan Pablo Vásquez</b><span>Automatización y n8n</span></div>
+      <div><b>Erik Chalacama</b><span>Construcción y datos</span></div>
+      <div><b>Amanda Lopes</b><span>Producto y UX</span></div>
+    </div>
+  </div>
+</section>
+
+</div></div>
+
+<div class="notes" id="notes"></div>
+<div class="deck-controls"><button id="prev" aria-label="Anterior">‹</button><span id="count"></span><button id="next" aria-label="Siguiente">›</button></div>
+
+<script>
+/* =========================================================
+   PRESENTACIÓN: escala del escenario, navegación y entradas
+   ========================================================= */
+class Deck{
+  constructor(){
+    this.stage=document.getElementById('stage');
+    this.slides=[...document.querySelectorAll('.slide')];
+    this.i=0;
+    this.splitWords();
+    this.scale();addEventListener('resize',()=>this.scale());
+    this.keys();this.touch();
+    document.getElementById('prev').onclick=()=>this.go(-1);
+    document.getElementById('next').onclick=()=>this.go(1);
+    const h=parseInt(location.hash.slice(1));this.show(h>0&&h<=this.slides.length?h-1:0);
+    addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1));if(n>0&&n-1!==this.i)this.show(n-1)});
+  }
+  /* Titulares .w: cada palabra entra por separado */
+  splitWords(){document.querySelectorAll('.w').forEach(h=>{const d=parseFloat(h.dataset.delay||0);const words=h.textContent.trim().split(/\s+/);h.textContent='';words.forEach((w,k)=>{const s=document.createElement('span');s.textContent=w;s.style.animationDelay=(d+k*.12)+'s';h.appendChild(s);h.append(' ')})})}
+  scale(){const k=Math.min(innerWidth/1920,innerHeight/1080);this.stage.style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`}
+  show(n){
+    this.slides[this.i].classList.remove('active','visible');
+    this.i=Math.max(0,Math.min(this.slides.length-1,n));
+    const s=this.slides[this.i];s.classList.add('active');
+    void s.offsetWidth; /* reinicia las animaciones al volver a una lámina */
+    requestAnimationFrame(()=>s.classList.add('visible'));
+    document.getElementById('count').textContent=(this.i+1)+' / '+this.slides.length;
+    document.getElementById('progress').style.width=((this.i+1)/this.slides.length*100)+'%';
+    document.getElementById('notes').textContent=s.dataset.notes||'';
+    history.replaceState(null,'','#'+(this.i+1));
+  }
+  go(d){this.show(this.i+d)}
+  keys(){addEventListener('keydown',e=>{
+    if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();this.go(1)}
+    else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();this.go(-1)}
+    else if(e.key==='Home')this.show(0);else if(e.key==='End')this.show(this.slides.length-1);
+    else if(e.key==='n'||e.key==='N')document.body.classList.toggle('show-notes');
+    else if(e.key==='f'||e.key==='F')document.documentElement.requestFullscreen?.();
+  })}
+  touch(){let x=0;addEventListener('touchstart',e=>x=e.touches[0].clientX);addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>40)this.go(dx<0?1:-1)});
+    document.querySelector('.deck-viewport').addEventListener('click',e=>{this.go(e.clientX>innerWidth*.3?1:-1)})}
+}
+
+/* Lámina 0a: dibuja los pupitres con chatbots y los estudiantes al fondo */
+(function(){
+  const NS='http://www.w3.org/2000/svg',g=document.getElementById('desks'),k=document.getElementById('kids');
+  const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const x in a)e.setAttribute(x,a[x]);(p||g).appendChild(e);return e};
+  const rows=[{y:470,s:.62,n:7},{y:600,s:.78,n:6},{y:760,s:.98,n:5}];
+  let order=0;
+  rows.forEach((r,ri)=>{
+    const w=1380*r.s,step=w/r.n,x0=960-w/2+step/2;
+    for(let i=0;i<r.n;i++){
+      const x=x0+i*step,s=r.s;
+      const pos=el('g',{transform:`translate(${x} ${r.y})`});const bot=el('g',{class:'bot',style:`animation-delay:${.4+order*.09}s`},pos);
+      // chatbot: cabeza redondeada, antena, ojos, burbuja
+      el('line',{x1:0,y1:-118*s,x2:0,y2:-142*s,stroke:'#9cc0ff','stroke-width':5*s},bot);
+      el('circle',{cx:0,cy:-148*s,r:8*s,fill:'#9cc0ff'},bot);
+      el('rect',{x:-48*s,y:-118*s,width:96*s,height:80*s,rx:26*s,fill:'#e8eeff'},bot);
+      el('rect',{class:'eye',x:-24*s,y:-92*s,width:12*s,height:22*s,rx:6*s,fill:'#1d2a55',style:'transform-box:fill-box;transform-origin:center'},bot);
+      el('rect',{class:'eye',x:12*s,y:-92*s,width:12*s,height:22*s,rx:6*s,fill:'#1d2a55',style:'transform-box:fill-box;transform-origin:center'},bot);
+      el('path',{d:`M${-40*s} ${-36*s} Q0 ${-46*s} ${40*s} ${-36*s} L${36*s} 0 L${-36*s} 0 Z`,fill:'#7aa7ff'},bot);
+      // pupitre
+      el('rect',{x:-80*s,y:0,width:160*s,height:18*s,rx:4*s,fill:'#3a4258'},bot);
+      el('rect',{x:-70*s,y:18*s,width:10*s,height:60*s,fill:'#2a3142'},bot);
+      el('rect',{x:60*s,y:18*s,width:10*s,height:60*s,fill:'#2a3142'},bot);
+      order++;
+    }
+  });
+  // estudiantes al fondo, de pie contra la pared, mirando el celular
+  const kx=[80,200,1720,1840];
+  kx.forEach((x,i)=>{
+    const kp=el('g',{transform:`translate(${x} 640)`},k);const kid=el('g',{class:'kid',style:`animation-delay:${2.2+i*.2}s`},kp);
+    el('circle',{cx:0,cy:0,r:30,fill:'#39415a'},kid);
+    el('path',{d:'M-46 190 Q-44 52 0 48 Q44 52 46 190 Z',fill:'#39415a'},kid);
+    el('circle',{class:'glow',cx:14,cy:70,r:60,fill:'url(#phoneGlow)',style:`animation-delay:${2.6+i*.3}s`},kid);
+    el('rect',{x:4,y:58,width:22,height:36,rx:4,fill:'#cfe0ff'},kid);
+  });
+})();
+window.deck=new Deck();
+</script>
+</body>
+</html>
