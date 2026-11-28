@@ -21,7 +21,7 @@
   const cuerpoLocal = (texto, voz) => MOTOR === 'qwen'
     ? { model: MODELO_LOCAL, input: texto, voice: VOZ_QWEN[voz] || 'ryan', lang_code: 'spanish', instruct: ESTILO_LOCAL, response_format: 'wav' }
     : { model: MODELO_LOCAL, input: texto, voice: (VOZ_KOKORO[voz] || ['em_alex'])[0], speed: (VOZ_KOKORO[voz] || [0, 1.05])[1], lang_code: 'e', response_format: 'wav' };
-  let localVivo = true;
+  let localVivo = !window.ARENA;   // en producción (Cloudflare) no hay servidor de voz local: se va directo a Gemini
   async function pedirLocal(texto, voz) {
     if (!localVivo) return null;
     try {
