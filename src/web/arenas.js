@@ -77,6 +77,72 @@ export const ARENAS = {
 // Coincidencia por palabra completa (o inicio de palabra si termina en *), sin tildes.
 const sinTildes = t => (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 export const ESCENAS_3D = ['ring', 'fabrica', 'hackathon'];
+
+// Arena ↔ problema (ver ARENAS-DISENO.md, «Arena ↔ problema»): cada arena trae sus problemas reales («retos»),
+// escritos para sus jueces y sus KPIs. El Ring es la arena genérica: acepta cualquier tema, también los escritos a mano.
+// El texto del reto ES el tema con el que se guarda lo que aprende cada aprendiz: no cambiar un texto ya usado.
+const RETOS = {
+  ring: [
+    '¿Por qué sube el precio de las cosas y cómo afecta a las familias?',
+    '¿Es mejor estudiar en línea o en persona?',
+  ],
+  fabrica: [
+    '¿Cómo bajar la merma de chocolate del 8 % sin frenar la línea de 1.200 barras por hora?',
+    '¿Cómo producir más barras por hora para la temporada de Navidad sin bajar la calidad?',
+    '¿Cómo bajar el costo por barra si sube el precio del cacao fino de aroma?',
+  ],
+  hackathon: [
+    '¿Cómo lograr que los estudiantes aprendan de verdad si hacen las tareas con ChatGPT?',
+    '¿Qué app ayudaría a los estudiantes de colegios rurales a no quedarse atrás en matemáticas?',
+    '¿Qué solución digital ayudaría a los jóvenes de Ecuador a conseguir su primer empleo?',
+  ],
+  ciudad: [
+    '¿Cómo mejorar los buses de Quito para que los barrios del sur esperen menos?',
+    '¿Cómo llevar agua potable a las parroquias rurales que todavía no la tienen?',
+    '¿En qué debería gastar el municipio el presupuesto participativo del próximo año?',
+  ],
+  salud: [
+    '¿Cómo bajar las 3 horas de espera en el centro de salud del barrio?',
+    '¿Cómo frenar el dengue en un barrio de la Costa antes del invierno?',
+    '¿Cómo bajar la desnutrición infantil en una parroquia rural de la Sierra?',
+  ],
+  aula: [
+    '¿Cómo bajar la deserción escolar en un colegio de Quito?',
+    '¿Cómo lograr que los estudiantes falten menos los lunes y viernes?',
+    '¿Cómo cuidar la salud mental de los estudiantes?',
+  ],
+  laboratorio: [
+    '¿La música hace que las plantas crezcan más rápido? Diseña el experimento.',
+    '¿Qué filtro casero limpia mejor el agua turbia de un río?',
+    '¿Estudiar con el celular cerca baja las notas? ¿Cómo lo comprobarías?',
+  ],
+  mercado: [
+    '¿Cómo hacer que la tienda del barrio venda más aunque abrió un supermercado cerca?',
+    '¿Cómo lanzar un puesto de comida en la feria con solo US$ 500?',
+    '¿Cómo vender artesanías de Otavalo por internet sin perder margen?',
+  ],
+  tribunal: [
+    '¿Debe el colegio prohibir los celulares en clase?',
+    'Sancionaron a un estudiante por un video de TikTok grabado fuera del colegio: ¿fue justo?',
+  ],
+  huerto: [
+    '¿Cómo reducir la basura plástica en el colegio?',
+    '¿Cómo hacer un huerto en el colegio que ahorre agua y produzca para el bar?',
+    '¿Cómo cuidar el páramo que da agua a la ciudad?',
+  ],
+  noticiero: [
+    'Un video viral dice que comer chocolate negro adelgaza: ¿verdadero, engañoso o falso?',
+    'Una cadena de WhatsApp dice que habrá apagones de 14 horas la próxima semana: ¿es cierto?',
+    'Circula que el agua de la llave de Quito tiene químicos peligrosos: ¿es verdad?',
+  ],
+};
+for (const [id, r] of Object.entries(RETOS)) if (ARENAS[id] && !ARENAS[id].retos) ARENAS[id].retos = r;
+// A qué arena pertenece un tema: primero por los retos de cada arena; si es un tema libre, por palabras clave.
+export function arenaDeTema(tema) {
+  const t = (tema || '').trim(); if (!t) return 'ring';
+  for (const a of Object.values(ARENAS)) if ((a.retos || []).includes(t)) return a.id;
+  return sugerirArena(t);
+}
 export function sugerirArena(tema) {
   const t = ' ' + sinTildes(tema).replace(/[^a-z0-9ñ]+/g, ' ') + ' ';
   let mejor = 'ring', puntos = 0;

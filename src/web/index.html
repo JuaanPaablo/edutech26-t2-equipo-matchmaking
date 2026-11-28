@@ -393,6 +393,14 @@ body.en-inicio,body.en-pasos{--fondo-suave:var(--cuerpo-suave)}
 .lista-temas button{border:2px solid transparent;background:var(--hoja);color:var(--tinta);border-radius:var(--radio);padding:14px 16px;text-align:left;font-size:16px;cursor:pointer;transition:border-color .2s,transform .2s}
 .lista-temas button:hover{transform:translateX(4px);border-color:var(--linea)}
 .lista-temas button[aria-pressed="true"]{border-color:var(--tinta)}
+.grupo-temas{display:grid;gap:8px}
+.grupo-temas summary{cursor:pointer;font:700 17px/1.3 var(--display);padding:8px 4px;list-style-position:inside}
+.grupo-temas summary small{display:block;font:400 13px var(--texto);color:var(--tinta-2);margin-left:1.2em}
+.grupo-temas button{margin-left:12px}
+.ar-retos{display:grid;gap:4px;margin:2px 0 8px 14px;padding-left:10px;border-left:2px solid rgba(255,255,255,.15)}
+.ar-retos .ar-retos-t{color:var(--tinta-2);font-size:12px;padding:2px 0}
+.ar-menu .ar-retos button{font-size:13.5px;line-height:1.3;padding:7px 10px}
+.ar-menu .ar-retos button[aria-checked="true"]{background:rgba(255,182,39,.16);color:#FFD27A}
 .grande{font-size:18px!important;padding:15px 16px!important}
 .tiempos{display:flex;gap:12px;margin:6px 0 18px}
 .tiempos button{border:2px solid transparent;background:var(--hoja);color:var(--tinta);border-radius:var(--radio-grande);padding:16px 22px;cursor:pointer;font:800 26px/1 var(--display)}
@@ -704,7 +712,7 @@ img.retrato{display:block;width:100%;height:100%;object-fit:contain;filter:drop-
 <!-- ARENA -->
 <main class="pantalla arena3d oculto" id="vArena">
   <div class="ar-top">
-    <div class="ar-tema"><small>Combate sobre</small><span id="arTema">—</span></div>
+    <div class="ar-tema"><small id="arTemaEt">Combate sobre</small><span id="arTema">—</span></div>
     <div class="ar-son"><button type="button" class="ar-chip" id="btnSonido" title="Sonido" aria-label="Sonido" aria-haspopup="true" aria-expanded="false">🔊</button>
       <div class="ar-pop oculto" id="sonPop" role="menu" aria-label="Sonido">
         <button type="button" role="menuitemcheckbox" id="tgSonido" aria-checked="true"><span>Música y efectos</span><i class="sw" aria-hidden="true"></i></button>
@@ -963,7 +971,8 @@ const herramienta = (name, args) => post('/mascota-tool', {alumno: dueno(mascota
 
 /* ---------- tema ---------- */
 function pintarTemas(){}   // el tema se elige en el paso 3 del recorrido (la barra de tema antigua ya no existe)
-function elegirTema(t){ if (activo) return; tema = t; guardar('arena-tema', t); arenaSelId = ''; guardar('arena-sel', ''); pintarTemas(); nivelActual = null; conocidos = new Set(); Object.keys(MASCOTAS).forEach(m => { chatDe(m).innerHTML = ''; vacioChat(m); }); refrescar(); limpiarArena(); }
+// Arena ↔ problema: elegir un problema fija su arena (la de sus retos o la sugerida por palabras clave); arenaId la fuerza.
+function elegirTema(t, arenaId){ if (activo) return; tema = t; guardar('arena-tema', t); arenaSelId = arenaId || (CAT ? arenaDeTema(t) : ''); guardar('arena-sel', arenaSelId); recordarReto(); pintarTemas(); nivelActual = null; conocidos = new Set(); Object.keys(MASCOTAS).forEach(m => { chatDe(m).innerHTML = ''; vacioChat(m); }); refrescar(); limpiarArena(); }
 
 /* ---------- modos ---------- */
 function modo(m){
@@ -1027,6 +1036,7 @@ function pintarInicio(){
   carRot = -carIdx * ang; ring.style.transition = 'none'; actualizarCarrusel(); void ring.offsetWidth; ring.style.transition = '';
   $('#temaMini').innerHTML = tema ? 'Tema actual: <b></b>' : 'Todavía no eliges un problema.';
   if (tema) $('#temaMini b').textContent = tema;
+  if (tema && CAT){ const ar = CAT.ARENAS[arenaSelId] || CAT.ARENAS[arenaDeTema(tema)]; if (ar) $('#temaMini').append(` · se juega en ${ar.emoji} ${ar.nombre}`); }
 }
 function irA(i){
   const n = carItems.length, ang = 360 / n;
@@ -1114,13 +1124,27 @@ function irPaso(n){
   $('#puntosPaso').querySelectorAll('i').forEach((el, i) => el.classList.toggle('si', i < n));
   if (n === 1){ const d = $('#duoPaso'); d.innerHTML = ''; d.style.flexWrap = 'wrap'; Object.keys(MASCOTAS).forEach(m => d.appendChild(tarjetaAprendiz(m, m === mascota, () => { mascota = m; guardar('arena-mascota', m); irPaso(dueno(m) ? 3 : 2); }))); }
   if (n === 2){ $('#p2titulo').textContent = `¿Quién va a entrenar a ${mascota}?`; $('#nombre2').value = dueno(mascota) || (aprendices.find(a => a.dueno) || {}).dueno || ''; setTimeout(() => $('#nombre2').focus(), 60); }
-  if (n === 3){ const l = $('#listaTemas'); l.innerHTML = ''; TEMAS.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', t === tema); b.onclick = () => { elegirTema(t); irPaso(4); }; l.appendChild(b); }); }
+  if (n === 3) pintarListaTemas();
   if (n === 4){
     const t = $('#tiempos'); t.innerHTML = '';
     [[1,'exprés'],[2,'rápido'],[3,'normal'],[5,'a fondo']].forEach(([m, x]) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = m + ' min<small>' + x + '</small>'; b.setAttribute('aria-pressed', m === minutos); b.onclick = () => { minutos = m; guardar('arena-min', m); irPaso(4); }; t.appendChild(b); });
     const f = $('#ficha'); f.innerHTML = '<div class="cara"></div><div><b></b><span></span></div>';
-    f.querySelector('.cara').innerHTML = svgMascota(mascota, false); f.querySelector('b').textContent = `${mascota}, entrenado por ${dueno(mascota)}`; f.querySelector('span').textContent = tema;
+    f.querySelector('.cara').innerHTML = svgMascota(mascota, false); f.querySelector('b').textContent = `${mascota}, entrenado por ${dueno(mascota)}`; f.querySelector('span').textContent = tema + (CAT && tema ? ` · se juega en ${arenaActual().emoji} ${arenaActual().nombre}` : '');
   }
+}
+// Paso 3: los problemas agrupados por arena (el de ahora, abierto) y al final el tema libre del Ring.
+function pintarListaTemas(){
+  const l = $('#listaTemas'); l.innerHTML = '';
+  const boton = (t, id, cont) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', t === tema); b.onclick = () => { elegirTema(t, id); irPaso(4); }; cont.appendChild(b); };
+  if (!CAT){ TEMAS.forEach(t => boton(t, '', l)); return; }
+  const actual = tema ? arenaDeTema(tema) : '';
+  const lista = Object.values(CAT.ARENAS).filter(a => (a.retos || []).length && a.id !== 'ring').concat(CAT.ARENAS.ring);
+  lista.forEach(a => {
+    const g = document.createElement('details'); g.className = 'grupo-temas'; g.open = a.id === actual || (!actual && a.id === 'aula');
+    const s = document.createElement('summary'); s.textContent = a.id === 'ring' ? `${a.emoji} Tema libre (Ring)` : `${a.emoji} ${a.nombre}`;
+    const k = document.createElement('small'); k.textContent = a.id === 'ring' ? 'debate abierto: acepta cualquier tema' : a.jueces.map(j => j.nombre).join(' · '); s.appendChild(k);
+    g.appendChild(s); (a.retos || []).forEach(t => boton(t, a.id, g)); l.appendChild(g);
+  });
 }
 $('#atras').onclick = () => { if (paso <= 1) modo('inicio'); else irPaso(paso === 3 && dueno(mascota) ? 1 : paso - 1); };
 $('#marca').onclick = () => { if (!activo) modo('inicio'); };
@@ -1311,18 +1335,40 @@ $('#btn').onclick = () => activo ? parar() : empezar().catch(e => {
 /* ---------- catálogo de arenas ---------- */
 let CAT = null, arenaSelId = leer('arena-sel', '');
 const arenaActual = () => (CAT && (CAT.ARENAS[arenaSelId] || CAT.ARENAS.ring)) || null;
+// Arena ↔ problema: el último problema elegido en cada arena (para volver a él al cambiar de arena)
+let retoPorArena = (() => { try { return JSON.parse(leer('arena-reto', '{}')) || {}; } catch(e){ return {}; } })();
+function recordarReto(){ if (!arenaSelId || arenaSelId === 'ring' || !tema) return; retoPorArena[arenaSelId] = tema; guardar('arena-reto', JSON.stringify(retoPorArena)); }
+const arenaDeTema = t => !CAT ? 'ring' : CAT.arenaDeTema ? CAT.arenaDeTema(t) : CAT.sugerirArena(t);
+const coherente = (id, t) => !t || id === 'ring' || arenaDeTema(t) === id;   // el Ring acepta cualquier tema
+// Cambiar de arena en la Arena: el Ring conserva el tema; otra arena trae su problema (el último elegido en ella o el primero)
+function cambiarArena(x, reto){
+  if (peleando) return;
+  const antes = tema;
+  if (reto) elegirTema(reto, x.id);
+  else if (coherente(x.id, tema)){ arenaSelId = x.id; guardar('arena-sel', x.id); recordarReto(); limpiarArena(); }
+  else { const r = x.retos || []; elegirTema(r.includes(retoPorArena[x.id]) ? retoPorArena[x.id] : r[0], x.id); }
+  pintarArena();
+  if (tema !== antes) toast(`Nuevo problema: «${tema}»`);
+}
 function pintarSelArena(){
   if (!CAT) return;
-  const sug = CAT.sugerirArena(tema);
-  if (!arenaSelId || !CAT.ARENAS[arenaSelId]) arenaSelId = sug;
+  // nunca una arena que no corresponde al problema (p. ej. lo guardado antes de este cambio): manda el problema
+  if (!arenaSelId || !CAT.ARENAS[arenaSelId] || (!peleando && !coherente(arenaSelId, tema))){ arenaSelId = arenaDeTema(tema); guardar('arena-sel', arenaSelId); }
+  const sug = tema ? arenaDeTema(tema) : '';
   const a = arenaActual(); $('#arChip').textContent = `${a.emoji} ${a.nombre} ▾`;
   const m = $('#arMenu'); m.innerHTML = '';
-  const lista = Object.values(CAT.ARENAS); lista.sort((p, q) => (q.id === sug) - (p.id === sug));   // la recomendada, primero
-  lista.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', x.id === a.id);
-    b.innerHTML = '<b></b><small></small>'; b.querySelector('b').textContent = `${x.emoji} ${x.nombre}`; if (x.id === sug) { const t = document.createElement('span'); t.className = 'sug'; t.textContent = 'Recomendada'; b.querySelector('b').appendChild(t); }
-    b.querySelector('small').textContent = x.descripcion + ' Jueces: ' + x.jueces.map(j => j.nombre).join(', ') + '.';
-    b.onclick = () => { if (peleando) return; arenaSelId = x.id; guardar('arena-sel', x.id); m.classList.add('oculto'); limpiarArena(); pintarSelArena(); };
-    m.appendChild(b); });
+  Object.values(CAT.ARENAS).forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', x.id === a.id);
+    b.innerHTML = '<b></b><small></small>'; b.querySelector('b').textContent = `${x.emoji} ${x.nombre}`; if (x.id === sug && sug !== 'ring') { const t = document.createElement('span'); t.className = 'sug'; t.textContent = 'Tu problema'; b.querySelector('b').appendChild(t); }
+    b.querySelector('small').textContent = x.id === 'ring' ? 'Cualquier tema, también el tuyo. ' + x.descripcion : x.descripcion + ' Jueces: ' + x.jueces.map(j => j.nombre).join(', ') + '.';
+    // con varios problemas, el menú sigue abierto para elegir cuál (la lista aparece debajo de la arena elegida)
+    b.onclick = e => { e.stopPropagation(); cambiarArena(x); if (x.id === 'ring' || (x.retos || []).length < 2) m.classList.add('oculto'); };
+    m.appendChild(b);
+    if (x.id === a.id && x.id !== 'ring' && (x.retos || []).length > 1){
+      const g = document.createElement('div'); g.className = 'ar-retos'; g.innerHTML = '<div class="ar-retos-t">Problema de esta arena:</div>';
+      x.retos.forEach(r => { const rb = document.createElement('button'); rb.type = 'button'; rb.setAttribute('role', 'menuitemradio'); rb.setAttribute('aria-checked', r === tema); rb.textContent = r;
+        rb.onclick = e => { e.stopPropagation(); if (r !== tema) cambiarArena(x, r); m.classList.add('oculto'); }; g.appendChild(rb); });
+      m.appendChild(g);
+    } });
   if (window.Sonido && peleando) Sonido.musica(a.escena);
   if (window.Arena3D && window.Arena3D.escena) window.Arena3D.escena((CAT.ESCENAS_3D || []).includes(a.escena) ? a.escena : 'ring');
 }
@@ -1361,26 +1407,39 @@ function pintarArena(){
   const pon3d = () => window.Arena3D && window.Arena3D.luchadores(MASCOTAS[arenaA], MASCOTAS[arenaB]); if (window.Arena3D) pon3d(); else window.addEventListener('arena3d-lista', pon3d, {once:true});
   $('#nomA').textContent = arenaA; $('#nomB').textContent = arenaB; $('#dnA').textContent = arenaA; $('#dnB').textContent = arenaB;
   document.querySelectorAll('.selector-l').forEach(x => x.style.visibility = aprendices.length > 2 ? 'visible' : 'hidden');
-  $('#arTema').textContent = tema || 'Todavía sin tema'; pintarSelArena();
+  pintarSelArena(); const ar = arenaActual();
+  $('#arTema').textContent = tema || 'Todavía sin problema'; $('#arTema').title = tema || '';
+  $('#arTemaEt').textContent = !ar ? 'Combate sobre' : ar.id === 'ring' ? 'Debate sobre' : `Problema de ${ar.emoji} ${ar.nombre}`;
   $('#miniA').innerHTML = svgMascota(arenaA, false); $('#miniB').innerHTML = svgMascota(arenaB, false);
-  [['A', arenaA], ['B', arenaB]].forEach(([l, m]) => { const d = dueno(m); $('#et' + l).textContent = d ? `${m} · entrenado por` : m; $('#en' + l).textContent = d || 'sin entrenar'; });
+  [['A', arenaA], ['B', arenaB]].forEach(([l, m]) => { const d = dueno(m); $('#et' + l).textContent = d ? `${m} · entrenado por` : m; $('#en' + l).textContent = d || 'sin entrenar'; const n = ideasDe(m); if (d && tema && n !== undefined) $('#en' + l).textContent = `${d} · ${n ? '✓ ' + n + ' idea' + (n === 1 ? '' : 's') : '0 ideas aquí'}`; });
   $('#avA').textContent = inicial(dueno(arenaA) || arenaA); $('#avB').textContent = inicial(dueno(arenaB) || arenaB);
-  [arenaA,arenaB].forEach((m, i) => { if (!dueno(m) || !tema) return; post('/mascota-tool', {alumno: dueno(m), mascota: m, tema, name:'recordar'}).then(j => ponerNivel(i ? $('#miniB') : $('#miniA'), j.nivel || 0)).catch(() => {}); });
+  // cuántas ideas tiene cada uno sobre ESTE problema (lo aprendido se guarda por entrenador + aprendiz + tema)
+  [arenaA,arenaB].forEach((m, i) => { if (!dueno(m) || !tema) return; const k = claveIdeas(m);
+    post('/mascota-tool', {alumno: dueno(m), mascota: m, tema, name:'recordar'}).then(j => {
+      ponerNivel(i ? $('#miniB') : $('#miniA'), j.nivel || 0); ideasArena[k] = (j.conceptos || []).length;
+      if (k === claveIdeas(m) && (m === arenaA || m === arenaB) && !peleando){ const l = m === arenaA ? 'A' : 'B'; const n = ideasArena[k]; $('#en' + l).textContent = `${dueno(m)} · ${n ? '✓ ' + n + ' idea' + (n === 1 ? '' : 's') : '0 ideas aquí'}`; pintarListo(); }
+    }).catch(() => {}); });
   pintarTf(); pintarListo();
 }
 // Qué falta para poder combatir: sin tema o sin entrenador, el botón queda bloqueado, con el motivo y una salida.
-const AYUDA_ARENA = '3 rondas: apertura, réplica y cierre. Cada entrenador tiene un tiempo fuera de 10 s para soplarle un dato a su aprendiz.';
+const ayudaArena = () => { const r = ((arenaActual() || {}).rondas || ['Apertura', 'Réplica', 'Cierre']).map(x => x.toLowerCase()); return `3 rondas: ${r[0]}, ${r[1]} y ${r[2]}. Cada entrenador tiene un tiempo fuera de 10 s para soplarle un dato a su aprendiz.`; };
+let ideasArena = {};   // 'entrenador|aprendiz|tema' → n.º de ideas (undefined = todavía no se sabe o n8n no respondió)
+const claveIdeas = m => dueno(m) + '|' + m + '|' + tema, ideasDe = m => ideasArena[claveIdeas(m)];
 function pintarListo(){
   if (peleando) return;
   const p = $('#pelear'), cta = $('#arCta'), est = $('#arenaEstado');
   const sinEnt = [arenaA, arenaB].filter(m => !dueno(m));
-  const falta = !tema ? {txt: sinEnt.length ? 'Falta elegir el tema y entrenar a los dos aprendices.' : 'Falta elegir el tema del combate.', btn: 'Elegir el tema', ir: () => { if (sinEnt.length){ mascota = sinEnt[0]; guardar('arena-mascota', mascota); } abrirPasos(dueno(mascota) ? 3 : 2); }}
+  let falta = !tema ? {txt: sinEnt.length ? 'Falta elegir el tema y entrenar a los dos aprendices.' : 'Falta elegir el tema del combate.', btn: 'Elegir el tema', ir: () => { if (sinEnt.length){ mascota = sinEnt[0]; guardar('arena-mascota', mascota); } abrirPasos(dueno(mascota) ? 3 : 2); }}
     : sinEnt.length ? {txt: sinEnt.length === 2 ? `Falta entrenar a ${sinEnt[0]} y a ${sinEnt[1]}: todavía no tienen entrenador.` : `Falta entrenar a ${sinEnt[0]}: todavía no tiene entrenador.`, btn: `Entrenar a ${sinEnt[0]}`, ir: () => { mascota = sinEnt[0]; guardar('arena-mascota', mascota); abrirPasos(2); }}
     : null;
+  // entrenados, pero no en ESTE problema (p. ej. recién se cambió de arena): no se pelea a ciegas
+  const sinIdeas = [arenaA, arenaB].filter(m => ideasDe(m) === 0);
+  if (!falta && sinIdeas.length && !document.body.classList.contains('en-torneo')) falta = {txt: `${sinIdeas.length === 2 ? `${sinIdeas[0]} y ${sinIdeas[1]} no saben` : `${sinIdeas[0]} no sabe`} nada todavía de este problema.`, btn: `Entrenar a ${sinIdeas[0]} en este problema`, ir: () => { mascota = sinIdeas[0]; guardar('arena-mascota', mascota); abrirPasos(4); }};
   p.disabled = !!falta; p.classList.toggle('bloqueado', !!falta); p.setAttribute('aria-describedby', 'arenaEstado');
   cta.classList.toggle('oculto', !falta);
   if (falta){ cta.textContent = falta.btn; cta.onclick = falta.ir; est.textContent = falta.txt; est.classList.add('falta'); }
-  else if (est.classList.contains('falta')){ est.classList.remove('falta'); est.textContent = AYUDA_ARENA; }
+  else if (est.classList.contains('falta')){ est.classList.remove('falta'); est.textContent = ayudaArena(); }
+  else if (!est.classList.contains('falta') && !document.body.classList.contains('en-torneo') && /^3 rondas/.test(est.textContent)) est.textContent = ayudaArena();
 }
 function pintarTf(){
   ['A','B'].forEach(l => {
