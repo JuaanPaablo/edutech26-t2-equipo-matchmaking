@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La Arena</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" as="image" href="./retratos/pixel.webp?v=1">
+<link rel="preload" as="image" href="./retratos/luna.webp?v=1">
+<link rel="preload" as="image" href="./retratos/nova.webp?v=1">
+<link rel="preload" as="image" href="./retratos/chispa.webp?v=1">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -983,15 +987,20 @@ function tarjetaAprendiz(m, pres, onClick){
 }
 let carIdx = Math.max(0, aprendices.findIndex(a => a.nombre === mascota)), carRot = 0, carItems = [], carR = 260;
 // Si el aprendiz tiene modelo 3D (Meshy), muestra su foto de estudio en vez del dibujo plano.
-let P3D = null; const p3dListo = import('./personajes3d.js').then(m => (P3D = m)).catch(() => null);
-const c3dListo = import('./criatura3d.js').catch(() => null); // criatura 3D del entrenamiento
+// Retratos precalculados (WebP de ~10 KB): se muestran al instante sin bajar los modelos 3D ni encender WebGL.
+// Se regeneran con el script de retratos si cambia un modelo (ver pixel-mascota/cloudflare/README o retratos/mapa.json).
+const RETRATOS = {"Pixel": "./retratos/pixel.webp?v=1", "Luna": "./retratos/luna.webp?v=1", "Nova": "./retratos/nova.webp?v=1", "Chispa": "./retratos/chispa.webp?v=1", "Rayo": "./retratos/rayo.webp?v=1", "Turbo": "./retratos/turbo.webp?v=1", "Profe": "./retratos/profe.webp?v=1", "Cohetín": "./retratos/cohetin.webp?v=1", "Predi": "./retratos/predi.webp?v=1", "Preguntín": "./retratos/preguntin.webp?v=1", "Nubi": "./retratos/nubi.webp?v=1", "Chati": "./retratos/chati.webp?v=1", "Lemi": "./retratos/lemi.webp?v=1", "Tuerqui": "./retratos/tuerqui.webp?v=1", "Norti": "./retratos/norti.webp?v=1"};
+// El motor 3D (three.js + modelos) se carga después de pintar la página, para no frenar el inicio en el teléfono.
+const tras = f => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(() => r(), {timeout: 2500}) : setTimeout(r, 1200))).then(f);
+let P3D = null; const p3dListo = tras(() => import('./personajes3d.js')).then(m => (P3D = m)).catch(() => null);
+const c3dListo = tras(() => import('./criatura3d.js')).catch(() => null); // criatura 3D del entrenamiento
 function ponerRetrato(svg){
   const nombre = svg.dataset.mascota; svg.dataset.ret = '1';
-  p3dListo.then(m => { if (!m || !m.tieneModelo(nombre)) return; return m.retrato(nombre).then(src => {
-    if (!src || src.length < 200 || !svg.isConnected) return; const cont = svg.parentNode; const img = new Image(); img.className = 'retrato'; img.alt = nombre;
+  (RETRATOS[nombre] ? Promise.resolve(RETRATOS[nombre]) : p3dListo.then(m => (m && m.tieneModelo(nombre)) ? m.retrato(nombre) : null)).then(src => {
+    if (!src || (src.startsWith('data:') && src.length < 200) || !svg.isConnected) return; const cont = svg.parentNode; const img = new Image(); img.className = 'retrato'; img.alt = nombre;
     // solo se cambia el dibujo cuando la foto ya cargó bien; si falla, se queda el SVG (nunca una imagen rota)
     img.onload = () => { if (!svg.isConnected || !img.naturalWidth) return; svg.replaceWith(img); if (cont && cont.classList) cont.classList.add('con-retrato'); };
-    img.src = src; }); }).catch(() => {});
+    img.src = src; }).catch(() => {});
 }
 // Cualquier dibujo plano de un aprendiz con modelo 3D (inicio, tarjetas, torneo, esquinas…) se cambia por su foto de estudio
 const retratar = raiz => (raiz.querySelectorAll ? raiz : document).querySelectorAll('svg[data-mascota]:not([data-ret])').forEach(ponerRetrato);
