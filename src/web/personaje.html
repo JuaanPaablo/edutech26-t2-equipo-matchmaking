@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vista de personajes</title>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<style>html,body{margin:0;height:100%;background:#e6e8ec}canvas{display:block;width:100%;height:100%}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { crearAprendiz } from './personajes3d.js';
+const q = new URLSearchParams(location.search), vista = q.get('vista') || 'frente';
+const cv = document.getElementById('c'); const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
+r.setPixelRatio(2); r.setSize(innerWidth, innerHeight, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.82; r.outputColorSpace = THREE.SRGBColorSpace;
+const sc = new THREE.Scene(); sc.background = new THREE.Color('#e6e8ec');
+const pm = new THREE.PMREMGenerator(r); sc.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; sc.environmentIntensity = 0.3;
+sc.add(new THREE.HemisphereLight('#ffffff', '#b8bec8', 0.55)); const rel = new THREE.DirectionalLight('#ffffff', 0.6); rel.position.set(-3, 2, 5); sc.add(rel);
+const sol = new THREE.DirectionalLight('#ffffff', 1.6); sol.position.set(3, 6, 6); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, {left:-4,right:4,top:4,bottom:-4}); sc.add(sol);
+const piso = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.18 })); piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; sc.add(piso);
+const pix = crearAprendiz({ c: '#3FAE8C', o: '#2E8F72', acc: 'ninguno' }); const lun = crearAprendiz({ c: '#F2B33A', o: '#D9952A', acc: 'audifonos' });
+pix.position.x = -1.1; lun.position.x = 1.1; sc.add(pix, lun);
+const ang = { frente: 0, tres: Math.PI / 4, lado: Math.PI / 2, atras: Math.PI }[vista] || 0;
+pix.rotation.y = lun.rotation.y = ang;
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 50); cam.position.set(0, 1.0, 7); cam.lookAt(0, 0.72, 0);
+r.render(sc, cam); document.title = 'listo';
+</script></body></html>

@@ -1,0 +1,137 @@
+/* ===== Modo Live: transmisión vertical simulada (nada se envía a ninguna red) ===== */
+.live-fondo{position:fixed;inset:0;z-index:48;background:radial-gradient(60% 50% at 50% 40%,#1b2a44 0%,#0a1120 70%),#0a1120;display:none}
+.live-fuera{position:fixed;z-index:60;display:none;color:#e9eef6;font-family:var(--texto)}
+.live-fuera.izq{left:24px;top:24px;max-width:min(300px,calc(50vw - 230px))}
+.live-fuera.izq b{display:block;font:800 22px/1.15 var(--display);letter-spacing:-.01em}
+.live-fuera.izq p{margin:8px 0 0;color:#9AA9BF;font-size:14px;line-height:1.45}
+.live-fuera.izq .aviso-tt{display:inline-flex;margin-top:12px}
+.live-fuera.der{right:24px;top:24px}
+.live-salir{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:10px 18px;font:700 15px var(--texto);cursor:pointer}
+.live-salir:hover{background:rgba(255,255,255,.16)}
+body.modo-live .live-fondo,body.modo-live .live-fuera{display:block}
+body.modo-live{overflow:hidden}
+body.modo-live .toast{z-index:62}
+body.modo-live #vTorneo{z-index:56}
+@media (max-width:1000px){.live-fuera.izq{display:none!important}.live-fuera.der{right:12px;top:12px}}
+
+/* el botón del top bar */
+/* #arLive: chip neutro como los demás; el rojo queda solo en el puntito (index.html .punto-live) */
+body.modo-live #arLive{display:none}
+
+/* ---- el marco vertical 9:16: la vista de la arena se vuelve la "pantalla del teléfono" ---- */
+body.modo-live #vArena{
+  position:fixed;z-index:50;left:50%;top:50%;transform:translate(-50%,-50%);
+  height:min(calc(100dvh - 32px),calc((100vw - 24px) * 16 / 9));width:auto;aspect-ratio:9/16;flex:none;
+  border-radius:34px;padding:92px 10px 10px;overflow:hidden;justify-content:flex-start;container-type:size;
+  box-shadow:0 0 0 7px #05080f,0 0 0 8px rgba(255,255,255,.08),0 40px 120px rgba(0,0,0,.6);
+}
+body.modo-live #vArena .lienzo3d{border-radius:34px}
+body.modo-live #vArena .ar-top{flex-wrap:wrap;gap:6px;justify-content:center;max-width:none}
+body.modo-live #vArena .ar-tema{display:none}
+body.modo-live #vArena .ar-chip{padding:5px 10px;font-size:12px}
+body.modo-live #vArena .ar-ronda{padding:5px 10px;font-size:12px;background:rgba(10,16,30,.6)}
+body.modo-live #vArena .ar-menu{right:auto;left:50%;transform:translateX(-50%);min-width:0;width:min(300px,80vw)}
+body.modo-live #vArena .tn-banda{padding:3px 10px;flex-basis:100%;align-items:center}
+body.modo-live #vArena .tn-banda b{font-size:12px}body.modo-live #vArena .tn-banda span{font-size:11px}
+body.modo-live #vArena .dominio{margin:8px 0 0;gap:8px;max-width:none;padding:0 6px}
+body.modo-live #vArena .dn{width:auto;font-size:13px}
+body.modo-live #vArena .escena3d{flex:1;min-height:0;max-width:none;margin:0}
+body.modo-live #vArena .escena3d .esquina{top:6px;bottom:auto;width:auto;max-width:47%;padding:6px 8px;gap:4px;border-radius:14px}
+body.modo-live #vArena .escena3d .esquina.A{left:0}
+body.modo-live #vArena .escena3d .esquina.B{right:0}
+body.modo-live #vArena .selector-l,body.modo-live #vArena .quedan,body.modo-live #vArena .entrenador small{display:none}
+body.modo-live #vArena .avatar{width:26px;height:26px;font-size:13px}
+body.modo-live #vArena .entrenador b{font-size:12.5px;max-width:13ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.modo-live #vArena .tfuera{padding:4px 9px;font-size:11.5px}
+/* los argumentos: solo los dos últimos, como subtítulos en el centro bajo */
+body.modo-live #vArena .escena3d .hilo{top:auto;bottom:calc(18cqh + 104px);width:96%;max-height:15cqh;scroll-behavior:auto;padding:4px 2px;gap:6px;overflow:hidden;mask-image:linear-gradient(to bottom,transparent 0,#000 18px)}
+body.modo-live #vArena .hilo .arg:not(:nth-last-child(-n+2)){display:none}
+body.modo-live #vArena .escena3d .arg{font-size:12px;line-height:1.38;padding:7px 10px;border-radius:12px}
+body.modo-live #vArena .escena3d .arg.A{margin-right:30px}body.modo-live #vArena .escena3d .arg.B{margin-left:30px}
+body.modo-live #vArena .hilo-vacio{font-size:12px}
+body.modo-live #vArena .etq3d .tot{font-size:28px}body.modo-live #vArena .etq3d .sig{font-size:24px}
+body.modo-live #vArena .acciones-arena{margin:4px 0 0;gap:4px;width:100%;align-items:flex-start;padding:0 64px 0 4px}
+body.modo-live #vArena .acciones-arena .hablar{padding:9px 18px;font-size:14px;min-height:0;height:auto;width:auto}
+body.modo-live #vArena #arenaEstado{font-size:11.5px;text-align:left;line-height:1.3;color:#c9d3e3}
+body.modo-live #vArena .pausa-caja{padding:12px;width:94%}
+body.modo-live #vArena .pausa-top b{font-size:15px}
+body.modo-live #vArena .reloj-tf{width:42px;height:42px;font-size:18px}
+/* el veredicto sube para dejar ver el chat */
+body.modo-live #vArena .veredicto-capa{z-index:44;padding:100px 10px calc(84px + 18cqh + 76px);align-items:start;background:rgba(6,10,20,.55)}
+body.modo-live #vArena .tarjeta-ver{padding:14px;max-height:100%;overflow:auto;scrollbar-width:thin;border-radius:20px}
+body.modo-live #vArena .tarjeta-ver h4{font-size:18px}
+body.modo-live #vArena .tarjeta-ver .marcador-tot{font-size:24px;margin:4px 0 8px}
+body.modo-live #vArena .kpi{grid-template-columns:1fr 92px 1fr;gap:6px}
+body.modo-live #vArena .kpi .nombre{font-size:12px}
+body.modo-live #vArena .por-que,body.modo-live #vArena .consejo{font-size:12.5px}
+body.modo-live #vArena .metricas{font-size:12px}body.modo-live #vArena .metricas td,body.modo-live #vArena .metricas th{padding:4px 6px}
+body.modo-live #vArena .ver-acciones{flex-wrap:wrap;gap:6px}
+body.modo-live #vArena .ver-acciones button{padding:8px 12px;font-size:13px}
+
+/* ---- capa de transmisión (dentro del marco) ---- */
+.live-capa{position:absolute;inset:0;z-index:45;pointer-events:none;font-family:var(--texto);color:#fff;border-radius:34px;overflow:hidden}
+.live-capa *{box-sizing:border-box}
+.lv-top{position:absolute;left:12px;right:12px;top:12px;display:flex;align-items:center;gap:8px}
+.lv-host{display:flex;align-items:center;gap:7px;background:rgba(6,10,20,.55);border-radius:999px;padding:4px 10px 4px 4px;min-width:0;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lv-host i{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-size:15px;background:linear-gradient(135deg,var(--colA,#22A699),var(--colB,#F2705E))}
+.lv-host b{display:block;font:800 13px/1.1 var(--display)}
+.lv-host small{display:block;font-size:10.5px;color:#c9d3e3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22ch}
+.lv-vivo{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
+.lv-badge{background:#ff2d55;color:#fff;font:800 11.5px/1 var(--display);letter-spacing:.06em;padding:6px 9px;border-radius:7px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 16px rgba(255,45,85,.45)}
+.lv-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:lvLate 1.2s ease-in-out infinite}
+.lv-badge em{font-style:normal;font-weight:700;letter-spacing:0;opacity:.9}
+.lv-ojos{background:rgba(6,10,20,.55);border-radius:7px;padding:6px 9px;font:700 12px/1 var(--texto);display:flex;gap:5px;align-items:center;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lv-ojos.sube{animation:lvPop .4s ease-out}
+.aviso-tt{background:rgba(255,182,39,.16);border:1px solid rgba(255,182,39,.55);color:#FFD27A;border-radius:999px;padding:3px 10px;font:700 10.5px/1.3 var(--texto);white-space:nowrap}
+.lv-aviso{position:absolute;left:50%;top:50px;transform:translateX(-50%);z-index:3}
+.lv-tema{position:absolute;left:12px;right:12px;top:74px;text-align:center;font:700 11px/1.25 var(--texto);color:#c9d3e3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
+
+/* chat */
+.lv-chat{position:absolute;left:10px;bottom:84px;width:72%;height:18cqh;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;overflow:hidden;mask-image:linear-gradient(to bottom,transparent 0,#000 34%);pointer-events:auto}
+.lv-com{flex:none;display:flex;gap:7px;align-items:flex-start;font-size:12px;line-height:1.32;animation:lvSube .35s ease-out;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.lv-com > div{flex:1;min-width:0}
+.lv-com .av{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font:800 10px var(--display);color:#fff}
+.lv-com b{font-weight:700;color:#cfd8e6;margin-right:5px}
+.lv-com span{color:#fff}
+.lv-com.sistema span{color:#FFD27A}
+.lv-com.pista{background:rgba(255,182,39,.14);border:1px solid rgba(255,182,39,.35);border-radius:10px;padding:4px 7px}
+.lv-com.pista.usable{cursor:pointer;border-color:#FFB627;background:rgba(255,182,39,.26);animation:lvSube .35s ease-out,lvBrilla 1.4s ease-in-out infinite}
+.lv-com.pista.usable::after{content:"usar";align-self:center;margin-left:auto;background:#FFB627;color:#141a26;font:800 10px/1 var(--display);padding:4px 7px;border-radius:6px}
+.lv-com.pista.usada{opacity:.55}
+
+/* encuesta */
+.lv-voto{position:absolute;left:10px;right:64px;bottom:calc(84px + 18cqh + 6px);background:rgba(6,10,20,.62);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:7px 10px;pointer-events:auto;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lv-voto header{display:flex;justify-content:space-between;align-items:center;font:800 11.5px var(--display);margin-bottom:5px}
+.lv-voto header small{font:400 10.5px var(--texto);color:#9AA9BF}
+.lv-vbar{display:flex;height:22px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.08)}
+.lv-vbar button{border:0;margin:0;padding:0 8px;display:flex;align-items:center;font:800 11px var(--display);color:#fff;cursor:pointer;min-width:0;white-space:nowrap;overflow:hidden;transition:flex-grow .8s cubic-bezier(.3,1.2,.5,1)}
+.lv-vbar .a{background:var(--colA,#22A699);justify-content:flex-start}
+.lv-vbar .b{background:var(--colB,#F2705E);justify-content:flex-end}
+.lv-vbar button:hover{filter:brightness(1.12)}
+
+/* columna derecha */
+.lv-col{position:absolute;right:8px;bottom:96px;display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:auto}
+.lv-col button{border:0;background:rgba(6,10,20,.5);color:#fff;width:44px;height:44px;border-radius:50%;font-size:20px;cursor:pointer;display:grid;place-items:center;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lv-col button:active{transform:scale(.92)}
+.lv-col small{display:block;font:700 10.5px var(--texto);text-align:center;margin-top:-8px;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.lv-corazones{position:absolute;right:10px;bottom:150px;width:60px;height:55%;pointer-events:none}
+.lv-corazones i{position:absolute;bottom:0;left:50%;font-style:normal;font-size:24px;animation:lvFlota 2.6s ease-out forwards;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+
+/* regalos */
+.lv-regalos{position:absolute;left:10px;top:40%;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.lv-regalo{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,rgba(255,45,85,.85),rgba(255,182,39,.55) 80%,transparent);border-radius:999px;padding:4px 16px 4px 4px;animation:lvRegalo 3.4s ease-out forwards;min-width:170px}
+.lv-regalo .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 12px var(--display);background:#1A2A3E;border:2px solid #fff}
+.lv-regalo b{display:block;font:800 12px/1.1 var(--display)}.lv-regalo small{display:block;font-size:10.5px;opacity:.92}
+.lv-regalo .em{font-size:28px;margin-left:4px;animation:lvPop .6s .2s ease-out both}
+.lv-regalo .x{font:800 18px var(--display);font-style:italic;color:#FFD27A;margin-left:2px}
+.lv-regalo.grande{background:linear-gradient(90deg,rgba(255,182,39,.95),rgba(242,112,94,.7) 80%,transparent)}
+
+@keyframes lvLate{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes lvPop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes lvSube{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@keyframes lvBrilla{0%,100%{box-shadow:0 0 0 0 rgba(255,182,39,.0)}50%{box-shadow:0 0 0 3px rgba(255,182,39,.35)}}
+@keyframes lvFlota{0%{transform:translate(-50%,0) scale(.4);opacity:0}12%{opacity:1;transform:translate(-50%,-30px) scale(1)}100%{transform:translate(calc(-50% + var(--dx,0px)),-320px) scale(.9) rotate(var(--rot,0deg));opacity:0}}
+@keyframes lvRegalo{0%{transform:translateX(-110%);opacity:0}10%{transform:none;opacity:1}82%{transform:none;opacity:1}100%{transform:translateX(-30px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lv-corazones i,.lv-regalo,.lv-com,.lv-badge::before{animation-duration:.01s!important}}
+body.modo-live #vArena .pausa{z-index:40;background:rgba(6,10,20,.6)}
+body.modo-live #vArena #arenaEstado{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

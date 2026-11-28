@@ -1,0 +1,47 @@
+La Arena: créditos y licencias de audio
+=======================================
+Todos los archivos de esta carpeta vienen de obras en dominio público (CC0 1.0,
+https://creativecommons.org/publicdomain/zero/1.0/). CC0 permite uso comercial,
+modificación y redistribución sin atribución; igual dejamos la fuente de cada uno.
+Fueron recortados, normalizados en volumen (EBU R128, picos <= -1.5 dBFS) y
+recodificados a MP3 (música 112 kbps estéreo; efectos 96 kbps) con ffmpeg.
+Descargados el 2026-11-28.
+
+MÚSICA (OpenGameArt.org, CC0)
+- music_ring_a.mp3     "Determined Pursuit (epic orchestra loop)" de emmama
+                       https://opengameart.org/content/determined-pursuit-epic-orchestra-loop
+- music_ring_b.mp3     "Battle Theme A" de cynicmusic
+                       https://opengameart.org/content/battle-theme-a
+- music_fabrica.mp3    "Children's March Theme" de cleytonkauffman
+                       https://opengameart.org/content/childrens-march-theme
+- music_hackathon.mp3  "Aerobics Synth Wave" de pro-sensory
+                       https://opengameart.org/content/aerobics-synth-wave
+
+EFECTOS (Freesound.org, CC0; se usó el preview HQ de cada sonido)
+- amb_ring.mp3         148177 "Ambience,HockeyArena,Full" de mikeonfire99   https://freesound.org/people/mikeonfire99/sounds/148177/
+- amb_hackathon.mp3    465699 "Busy Room Ambience" de Breviceps            https://freesound.org/people/Breviceps/sounds/465699/
+- amb_fabrica.mp3      580633 "Machine Steampunk Factory" de szegvari      https://freesound.org/people/szegvari/sounds/580633/
+- ooh_1/2/3.mp3        264499 "Crowd Ooohs and Ahhhs in Excitement" de noah0189  https://freesound.org/people/noah0189/sounds/264499/
+- cheer.mp3            397434 "Crowd Cheer" de FoolBoyMedia                https://freesound.org/people/FoolBoyMedia/sounds/397434/
+- applause_big.mp3     160493 "Large crowd applause" de Bansemer           https://freesound.org/people/Bansemer/sounds/160493/
+- applause_small.mp3   462362 "Small applause" de Breviceps                https://freesound.org/people/Breviceps/sounds/462362/
+- bell_1.mp3, bell_3.mp3  520998 "Boxing Bell Signals" de Mateusz_Chenc    https://freesound.org/people/Mateusz_Chenc/sounds/520998/
+- whistle.mp3          71778 "Steam Whistle" de Bidone                     https://freesound.org/people/Bidone/sounds/71778/
+- riser.mp3            685256 "Riser sound effect short" de syntheffects   https://freesound.org/people/syntheffects/sounds/685256/
+- drumroll.mp3         191718 "drumroll.wav" de adriann                    https://freesound.org/people/adriann/sounds/191718/
+- crash.mp3            45102 "crashB.wav" de Matias.Reccius                https://freesound.org/people/Matias.Reccius/sounds/45102/
+- fanfare.mp3          456966 "Success Fanfare Trumpets" de FunWithSound   https://freesound.org/people/FunWithSound/sounds/456966/
+- hit_cine.mp3         427803 "Cinematic Hit With Horns" de DeVern         https://freesound.org/people/DeVern/sounds/427803/
+- whoosh_1.mp3         60013 "Whoosh" de qubodup                           https://freesound.org/people/qubodup/sounds/60013/
+- whoosh_2.mp3         683101 "quick woosh" de florianreichelt             https://freesound.org/people/florianreichelt/sounds/683101/
+
+EFECTOS (Kenney.nl, CC0)
+- punch_000/001/002.mp3  impactPunch_heavy_00x.ogg   "Impact Sounds"     https://kenney.nl/assets/impact-sounds
+- soft_000/001.mp3       impactSoft_heavy_00x.ogg    "Impact Sounds"     https://kenney.nl/assets/impact-sounds
+- ui_click.mp3           click_001.ogg               "Interface Sounds"  https://kenney.nl/assets/interface-sounds
+- ui_sube.mp3            confirmation_001.ogg        "Interface Sounds"  https://kenney.nl/assets/interface-sounds
+- ui_tecla.mp3           tick_001.ogg                "Interface Sounds"  https://kenney.nl/assets/interface-sounds
+
+GENERADO EN EL NAVEGADOR (sonido.js, sin archivo)
+- Reverb (respuesta al impulso sintética), capa sub de los golpes, sting de empate,
+  y todos los sonidos de respaldo si algún archivo no carga.
