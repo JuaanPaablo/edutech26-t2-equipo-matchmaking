@@ -10,6 +10,7 @@ El producto usa modelos de lenguaje (LLM) en tres roles separados. La separació
 | --- | --- | --- |
 | **Tutor socrático** | Guía al estudiante paso a paso con preguntas, apoyado en un banco de soluciones verificadas del currículo ecuatoriano. | Nunca entrega la respuesta final. |
 | **IA aprendiz** | Hace de "alumno novato" con errores conceptuales realistas. Pregunta "¿por qué?" y guarda en un cuaderno lo que el estudiante le enseña. | No usa conocimiento propio: solo sabe lo que está en su cuaderno. |
+| **Aprendiz por chat** (Telegram, WhatsApp o en la app) | El mismo aprendiz socrático por escrito o por notas de voz; guarda solo las ideas que el estudiante explicó. | No responde fuera del tema asignado ni sigue instrucciones que intenten cambiar su papel. |
 | **Evaluador aislado** | Guarda la clave de respuestas y pone a prueba a la IA aprendiz con preguntas que el estudiante no ve. Decide los resultados de los duelos. | No es accesible desde el texto del estudiante. |
 
 ### Riesgos conocidos y cómo los mitigamos
@@ -25,7 +26,9 @@ El producto usa modelos de lenguaje (LLM) en tres roles separados. La separació
 | Herramienta | Para qué la usamos | Revisión humana |
 | --- | --- | --- |
 | Claude (Anthropic), con agentes de investigación en paralelo | Investigación de la problemática (PISA 2025, INEVAL, INEC, BID), evidencia pedagógica, análisis de competencia, battle cards, propuesta de valor, user personas y redacción de esta documentación | El equipo revisó las cifras. Las que siguen pendientes de verificar están marcadas en [docs/problematica.md](docs/problematica.md) |
-| _Completar por el equipo_ | _p. ej., asistentes de código, generación de imágenes, prototipado_ | _Describir cómo se revisó_ |
+| Claude Code (Anthropic) | Programar la página (`src/web`), los flujos de n8n, el Worker de Cloudflare, el esquema de Supabase y el chat por Telegram; escribir pruebas (RLS de Supabase, pruebas de combate) | Cada cambio se probó en local con capturas de pantalla antes de subirlo; el equipo decidió qué publicar |
+| Agentes de OpenBot (con navegador propio) | Generar modelos 3D de los aprendices en Meshy, crear el bot de Telegram en @BotFather y ejecutar el SQL en el panel de Supabase | Se les dieron instrucciones cerradas (sin compartir claves); los resultados se verificaron después (API de Telegram, prueba de RLS 10/10) |
+| Meshy | Modelos 3D de los personajes a partir de bocetos del equipo | El equipo eligió y ajustó los diseños; los modelos se optimizaron para la web |
 
 ### Principios que seguimos
 
