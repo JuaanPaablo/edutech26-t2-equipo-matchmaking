@@ -4,7 +4,11 @@
 //  - Aprendices y memoria en Supabase (tablas aprendices, lecciones; vista aprendiz_nivel), con RLS
 //  - Las llamadas a n8n van por /api/* con el token del usuario (el Worker las verifica)
 (function () {
-  if (!window.ARENA || !window.ARENA.supabaseUrl) return;
+  if (!window.ARENA || !window.ARENA.supabaseUrl) {
+    // En localhost, ?portada muestra la portada para revisarla (sin login real)
+    if (new URLSearchParams(location.search).has('portada')) { const ver = () => mostrarLogin(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ver); else ver(); }
+    return;
+  }
   window.BASE_N8N = '/api';
   let sb = null, sesion = null, perfil = null;
 
@@ -91,8 +95,10 @@
       return `<img class="pt-a${d > 3 ? ' lejos' : ''}" src="${R(n)}" alt="" width="448" height="448" style="--d:${d};--i:${i};--k:${[1, .72, .58, .48, .4, .34][d]}">`;
     }).join('');
     c.innerHTML = `
+    <div class="pt-hero">
     <header class="pt-barra">
       <span class="pt-marca">La Arena</span>
+      <nav class="pt-nav"><a href="#ptComo">Cómo funciona</a><a href="#ptArenas">Arenas</a><a href="#ptPlanes">Planes</a></nav>
       <a class="pt-entrar" href="#laGoogle">Entrar</a>
     </header>
 
@@ -107,14 +113,123 @@
     </main>
 
     <section class="pt-elenco" aria-hidden="true">${figuras}<div class="pt-piso"></div></section>
+    <a class="pt-baja" href="#ptComo" aria-label="Ver más">Conoce cómo funciona <span aria-hidden="true">↓</span></a>
+    </div>
+
+    <section class="pt-sec" id="ptComo">
+      <h2>Aprender enseñando, en tres pasos</h2>
+      <p class="pt-lead">La IA no puede hacerte la tarea, porque eres tú quien le enseña a la IA.</p>
+      <ol class="pt-pasos">
+        <li><b>1</b><h3>Enséñale</h3><p>Eliges un problema real y se lo explicas por voz a tu aprendiz. No sabe nada: solo aprende lo que tú le dices.</p></li>
+        <li><b>2</b><h3>Llévalo a la Arena</h3><p>Tu aprendiz debate contra el de otro estudiante, en tres rondas, con lo que le enseñaste.</p></li>
+        <li><b>3</b><h3>Los jueces deciden</h3><p>Un panel de jueces puntúa con criterios claros y te dice qué reforzar. Si pierdes, vuelves a entrenarlo.</p></li>
+      </ol>
+    </section>
+
+    <section class="pt-sec" id="ptArenas">
+      <h2>Cada problema tiene su arena</h2>
+      <p class="pt-lead">Cada arena tiene sus propios jueces y su forma de medir. El ring de debate es la arena por defecto.</p>
+      <ul class="pt-arenas">
+        <li><span>🥊</span><b>Ring de debate</b><small>Claridad, evidencia y refutación</small></li>
+        <li><span>🏭</span><b>Fábrica de chocolate</b><small>Capacidad, merma y costo</small></li>
+        <li><span>💡</span><b>Hackathon</b><small>Barrera de entrada, impacto y viabilidad</small></li>
+        <li><span>🏥</span><b>Centro de salud</b><small>Tiempo de espera y resultados</small></li>
+        <li><span>🏛️</span><b>Concejo municipal</b><small>Presupuesto, cobertura y equidad</small></li>
+        <li><span>🌱</span><b>Huerto y ambiente</b><small>Agua, CO₂ y biodiversidad</small></li>
+      </ul>
+      <p class="pt-nota">Y más: colegio, laboratorio, mercado, tribunal y sala de redacción. Además, torneos con llaves hasta el campeón.</p>
+    </section>
+
+    <section class="pt-sec" id="ptPlanes">
+      <h2>Planes</h2>
+      <p class="pt-lead">Empieza gratis con tu clase. Cuando quieras llevarlo a todo el colegio, hay un piloto sin costo.</p>
+      <div class="pt-planes">
+        <article class="pt-plan">
+          <h3>Gratis</h3><p class="pt-para">Para un docente y su clase</p>
+          <p class="pt-precio"><b>USD 0</b></p>
+          <ul><li>1 docente y 1 clase de hasta 35 estudiantes</li><li>Ring de debate y 1 arena más</li><li>Combates y torneos dentro de la clase</li><li>Minutos de voz con tope mensual</li></ul>
+          <a class="pt-btn" href="#laGoogle" data-entrar>Empezar gratis</a>
+        </article>
+        <article class="pt-plan pt-destacado">
+          <span class="pt-tag">Recomendado</span>
+          <h3>Pro</h3><p class="pt-para">Para colegios</p>
+          <p class="pt-precio"><b>USD 2</b> por estudiante al mes</p>
+          <p class="pt-fact">Facturado por año escolar (USD 20 por estudiante)</p>
+          <ul><li>Todas las arenas y torneos entre cursos y colegios</li><li>Tablero docente: qué enseñó cada estudiante y qué errores tenía</li><li>Informe de evidencia de aprendizaje</li><li>20 minutos de voz por estudiante al mes</li><li>Capacitación para docentes</li></ul>
+          <a class="pt-btn pt-btn-pri" href="#ptContacto">Pedir un piloto gratis</a>
+          <p class="pt-fact">Piloto acompañado de 8 a 12 semanas</p>
+        </article>
+        <article class="pt-plan">
+          <h3>Social</h3><p class="pt-para">Para colegios fiscomisionales</p>
+          <p class="pt-precio"><b>USD 1</b> por estudiante al mes</p>
+          <ul><li>Todo lo del plan Pro</li><li>Modo de dispositivo compartido: un equipo por grupo</li><li>Apoyo para conseguir fondos de cooperación</li></ul>
+          <a class="pt-btn" href="#ptContacto">Hablemos</a>
+        </article>
+        <article class="pt-plan">
+          <h3>Empresas</h3><p class="pt-para">Torneos patrocinados</p>
+          <p class="pt-precio">Desde <b>USD 1.500</b> por torneo</p>
+          <ul><li>Su problema real convertido en una arena, con sus indicadores</li><li>Torneo intercolegial transmitido</li><li>Informe con las mejores ideas de los estudiantes</li></ul>
+          <a class="pt-btn" href="#ptContacto">Proponer un reto</a>
+        </article>
+      </div>
+      <p class="pt-nota">Precios referenciales en dólares, sin IVA (15 %).</p>
+    </section>
+
+    <section class="pt-sec" id="ptFaq">
+      <h2>Preguntas frecuentes</h2>
+      <div class="pt-faq">
+        <details><summary>¿La IA no le hace la tarea al estudiante?</summary><p>No. El aprendiz solo sabe lo que su entrenador le enseñó. Si le preguntan algo que no aprendió, lo reconoce.</p></details>
+        <details><summary>¿Se graba la voz?</summary><p>No. La voz se usa en vivo para la conversación y no se guarda. Se guardan las ideas que el estudiante le enseñó a su aprendiz.</p></details>
+        <details><summary>¿Necesito micrófono?</summary><p>Es lo ideal, pero también puedes entrenar escribiendo.</p></details>
+        <details><summary>¿Quién puede usarlo hoy?</summary><p>Durante la prueba, personas mayores de 18 años. La versión para colegios, con consentimiento de las familias, viene con el piloto.</p></details>
+      </div>
+    </section>
+
+    <section class="pt-sec pt-final" id="ptContacto">
+      <h2>¿Colegio o empresa?</h2>
+      <p class="pt-lead">Agenda una demo y armamos un piloto a la medida de tu institución.</p>
+      <a class="pt-btn pt-btn-pri" href="#laGoogle" data-entrar>Probar ahora</a>
+    </section>
 
     <footer class="pt-pie"><span>Hackathon EduTech · Eight Academy · n8n · Quito 2026</span><span>Para mayores de 18 años durante la prueba</span></footer>`;
 
     const st = document.createElement('style');
     st.textContent = `
-#loginArena{position:fixed;inset:0;z-index:100;overflow:auto;display:grid;grid-template-rows:auto auto 1fr auto;text-align:center;color:var(--tinta);
+#loginArena{position:fixed;inset:0;z-index:100;overflow-y:auto;scroll-behavior:smooth;display:block;text-align:center;color:var(--tinta);
   background:radial-gradient(70% 50% at 50% 100%,color-mix(in srgb,var(--menta) 22%,transparent),transparent 70%),radial-gradient(40% 35% at 15% 90%,color-mix(in srgb,var(--coral) 12%,transparent),transparent 70%),radial-gradient(40% 35% at 85% 90%,color-mix(in srgb,var(--girasol) 12%,transparent),transparent 70%),var(--papel)}
 #loginArena *{box-sizing:border-box}
+.pt-hero{min-height:100svh;display:grid;grid-template-rows:auto auto 1fr auto}
+.pt-nav{display:flex;gap:22px}.pt-nav a{color:var(--tinta-2);text-decoration:none;font-weight:700;font-size:15px}.pt-nav a:hover{color:var(--tinta)}
+.pt-baja{justify-self:center;margin:4px 0 14px;color:var(--tinta-2);text-decoration:none;font-weight:700;font-size:14px;padding:8px 14px;border-radius:999px}
+.pt-baja span{display:inline-block;animation:pt-rebota 1.8s ease-in-out infinite}@keyframes pt-rebota{50%{transform:translateY(4px)}}
+.pt-sec{max-width:1120px;margin:0 auto;padding:clamp(56px,9vh,96px) 24px 0;scroll-margin-top:12px}
+.pt-sec h2{margin:0;font:800 clamp(30px,3.6vw,48px)/1.05 var(--display);letter-spacing:-.02em}
+.pt-lead{margin:12px auto 0;max-width:640px;font-size:clamp(16px,1.4vw,19px);color:var(--tinta-2);line-height:1.45}
+.pt-nota{margin:18px auto 0;font-size:13.5px;color:var(--tinta-2)}
+.pt-pasos{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;text-align:left}
+.pt-pasos li{background:var(--hoja);border-radius:22px;padding:24px}
+.pt-pasos b{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--tinta);color:var(--hoja);font:800 18px var(--display)}
+.pt-pasos h3{margin:14px 0 6px;font:800 21px var(--display)}.pt-pasos p{margin:0;color:var(--tinta-2);line-height:1.45}
+.pt-arenas{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:left}
+.pt-arenas li{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;background:var(--hoja);border-radius:18px;padding:14px 16px}
+.pt-arenas span{grid-row:span 2;font-size:28px}.pt-arenas b{font-size:16px}.pt-arenas small{color:var(--tinta-2);font-size:13.5px}
+.pt-planes{margin:36px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;text-align:left;align-items:stretch}
+.pt-plan{position:relative;display:flex;flex-direction:column;background:var(--hoja);border-radius:22px;padding:24px 20px;border:2px solid transparent}
+.pt-destacado{border-color:var(--tinta);box-shadow:0 16px 40px color-mix(in srgb,var(--tinta) 14%,transparent)}
+.pt-tag{position:absolute;top:-12px;left:20px;background:var(--tinta);color:var(--hoja);font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}
+.pt-plan h3{margin:0;font:800 24px var(--display)}.pt-para{margin:2px 0 0;color:var(--tinta-2);font-size:14px}
+.pt-precio{margin:16px 0 0;font-size:14.5px;color:var(--tinta-2)}.pt-precio b{font:800 32px var(--display);color:var(--tinta);margin-right:4px}
+.pt-fact{margin:4px 0 0;font-size:12.5px;color:var(--tinta-2)}
+.pt-plan ul{margin:16px 0 18px;padding:0 0 0 18px;font-size:14.5px;line-height:1.45;flex:1}.pt-plan li{margin:0 0 7px}
+.pt-btn{display:block;text-align:center;text-decoration:none;font-weight:800;padding:13px 16px;border-radius:999px;background:color-mix(in srgb,var(--tinta) 8%,transparent);color:var(--tinta)}
+.pt-btn-pri{background:var(--tinta);color:var(--hoja)}.pt-btn:hover{transform:translateY(-1px)}
+.pt-final .pt-btn{display:inline-block;margin-top:22px;padding:15px 30px}
+.pt-faq{margin:28px auto 0;max-width:760px;text-align:left}
+.pt-faq details{background:var(--hoja);border-radius:16px;padding:16px 20px;margin:0 0 10px}
+.pt-faq summary{cursor:pointer;font-weight:800;font-size:16px}.pt-faq p{margin:10px 0 0;color:var(--tinta-2);line-height:1.45}
+.pt-final{padding-bottom:56px}
+@media (max-width:980px){.pt-planes{grid-template-columns:repeat(2,1fr)}.pt-arenas{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:700px){.pt-nav{display:none}.pt-pasos,.pt-planes,.pt-arenas{grid-template-columns:1fr}}
 .pt-barra{width:100%;max-width:1240px;margin:0 auto;padding:18px 24px 0;display:flex;align-items:center;justify-content:space-between}
 .pt-marca{font:800 24px/1 var(--display);letter-spacing:-.02em}
 .pt-entrar{font-weight:700;color:var(--tinta);text-decoration:none;padding:9px 18px;border-radius:999px;background:var(--hoja)}
@@ -156,6 +271,7 @@
     const ok = c.querySelector('#laOk'), chk = c.querySelector('#laConsent'), msg = c.querySelector('#laMsg');
     chk.onchange = () => { ok.classList.remove('falta'); if (chk.checked) msg.textContent = ''; };
     c.querySelector('.pt-entrar').onclick = e => { e.preventDefault(); c.querySelector('#laGoogle').click(); };
+    c.querySelectorAll('[data-entrar]').forEach(a => a.onclick = e => { e.preventDefault(); c.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => c.querySelector('#laConsent').focus(), 500); });
     c.querySelector('#laGoogle').onclick = async () => {
       if (!chk.checked) { ok.classList.remove('falta'); void ok.offsetWidth; ok.classList.add('falta'); msg.textContent = 'Marca la casilla para continuar.'; chk.focus(); return; }
       if (!sb) { msg.textContent = 'Todavía estoy cargando el inicio de sesión. Prueba en un segundo.'; return; }
@@ -165,7 +281,7 @@
     };
     return c;
   }
-  function mostrarLogin(msg) { const c = capa(); c.style.display = 'grid'; if (msg) c.querySelector('#laMsg').textContent = msg; }
+  function mostrarLogin(msg) { const c = capa(); c.style.display = 'block'; if (msg) c.querySelector('#laMsg').textContent = msg; }
   function ocultarLogin() { const c = document.getElementById('loginArena'); if (c) c.style.display = 'none'; }
 
   /* ---------- botón de cuenta (arriba a la derecha): foto, nombre, correo y cerrar sesión ---------- */
@@ -189,8 +305,8 @@
 @keyframes cc-entra{from{opacity:0;transform:translateY(-6px)}}
 .cc-yo{display:flex;gap:12px;align-items:center;padding:10px 10px 12px}
 .cc-yo .cc-av{width:48px;height:48px;flex:none;font-size:18px}
-.cc-yo b{display:block;font:800 17px/1.2 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cc-yo span{display:block;font-size:13px;color:var(--tinta-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-yo .cc-nom{display:block;font:800 17px/1.2 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-yo .cc-mail{display:block;font-size:13px;color:var(--tinta-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cc-yo div{min-width:0}
 .cc-sep{height:1px;background:var(--linea);margin:2px 6px 6px}
 .cc-op{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;color:var(--tinta);font:600 15px var(--texto);text-decoration:none;padding:10px 12px;border-radius:12px;cursor:pointer;text-align:left}
@@ -204,13 +320,13 @@
     w.innerHTML = `
       <button class="cc-boton" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Tu cuenta">${av()}</button>
       <div class="cc-menu oculto" role="menu">
-        <div class="cc-yo">${av()}<div><b></b><span></span></div></div>
+        <div class="cc-yo">${av()}<div><b class="cc-nom"></b><span class="cc-mail"></span></div></div>
         <div class="cc-sep"></div>
         <a class="cc-op" role="menuitem" href="/privacidad/" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>Privacidad y mis datos</a>
         <button class="cc-op salir" role="menuitem" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>Cerrar sesión</button>
       </div>`;
-    w.querySelector('.cc-yo b').textContent = nombre;
-    w.querySelector('.cc-yo span').textContent = correo;
+    w.querySelector('.cc-nom').textContent = nombre;
+    w.querySelector('.cc-mail').textContent = correo;
     // Si la foto de Google no carga, se muestran las iniciales
     w.querySelectorAll('img.cc-av').forEach(img => img.onerror = () => { const sp = document.createElement('span'); sp.className = img.className; sp.textContent = iniciales; img.replaceWith(sp); });
     const btn = w.querySelector('.cc-boton'), menu = w.querySelector('.cc-menu');
