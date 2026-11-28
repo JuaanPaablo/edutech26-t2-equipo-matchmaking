@@ -97,10 +97,10 @@
     </header>
 
     <main class="pt-main">
-      <h1>La evaluación<br>de la era de la IA</h1>
-      <p class="pt-sub">Le enseñas a tu IA. Compite. Se mide cómo piensas tú.</p>
+      <h1>¿Sabes lo suficiente<br>para enseñarlo?</h1>
+      <p class="pt-sub">Tu aprendiz no sabe nada. Enséñale, llévalo a la Arena y demuestra cómo piensas.</p>
       <div class="pt-cta">
-        <button id="laGoogle" type="button"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 38.2 44 33 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Empezar con Google</button>
+        <button id="laGoogle" type="button"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 38.2 44 33 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Acepto el reto</button>
         <label class="la-ok" id="laOk"><input type="checkbox" id="laConsent"> <span>Acepto que use mi voz en vivo (no se graba) y guarde lo que le enseño. <a href="/privacidad/" target="_blank">Privacidad</a> · <a href="/terminos/" target="_blank">Términos</a></span></label>
         <p class="la-msg" id="laMsg" role="status"></p>
       </div>
@@ -119,7 +119,7 @@
 .pt-marca{font:800 24px/1 var(--display);letter-spacing:-.02em}
 .pt-entrar{font-weight:700;color:var(--tinta);text-decoration:none;padding:9px 18px;border-radius:999px;background:var(--hoja)}
 .pt-main{padding:clamp(20px,6vh,72px) 20px 0;display:flex;flex-direction:column;align-items:center}
-.pt-main h1{margin:0;font:800 clamp(40px,6.4vw,92px)/1 var(--display);letter-spacing:-.025em;opacity:0;animation:pt-sube .8s cubic-bezier(.2,.8,.2,1) .05s forwards}
+.pt-main h1{margin:0;font:800 clamp(38px,5.6vw,84px)/1 var(--display);letter-spacing:-.025em;opacity:0;animation:pt-sube .8s cubic-bezier(.2,.8,.2,1) .05s forwards}
 .pt-sub{margin:clamp(12px,2vh,20px) 0 0;font-size:clamp(17px,1.6vw,22px);color:var(--tinta-2);opacity:0;animation:pt-sube .8s cubic-bezier(.2,.8,.2,1) .2s forwards}
 .pt-cta{margin-top:clamp(18px,3.4vh,32px);width:min(400px,100%);opacity:0;animation:pt-sube .8s cubic-bezier(.2,.8,.2,1) .35s forwards}
 #laGoogle{display:inline-flex;gap:12px;align-items:center;justify-content:center;width:100%;border:0;border-radius:999px;padding:17px 28px;font:700 18px var(--texto);background:var(--tinta);color:var(--hoja);cursor:pointer;box-shadow:0 10px 30px color-mix(in srgb,var(--tinta) 22%,transparent);transition:transform .15s,box-shadow .2s}
