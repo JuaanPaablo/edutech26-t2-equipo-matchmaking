@@ -26,6 +26,7 @@ header.barra{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--
 .pestanas a{text-decoration:none;font-weight:700;font-size:15px;color:var(--tinta-2);padding:8px 14px;border-radius:999px}
 .pestanas a[aria-current="page"]{background:var(--tinta);color:var(--hoja)}
 .volver{text-decoration:none;font-weight:700;font-size:14px;padding:9px 14px;border-radius:999px;border:1px solid var(--linea);white-space:nowrap}
+.barra #ctaCuenta{margin-left:0}
 @media (max-width:640px){.marca span{display:none}.volver{display:none}.pestanas a{padding:8px 10px;font-size:14px}}
 
 h1{font:800 clamp(28px,4vw,40px)/1.1 var(--display);letter-spacing:-.02em;margin:28px 0 4px}
@@ -123,7 +124,7 @@ table.rank tr.mio td{background:color-mix(in srgb,var(--girasol) 16%,var(--hoja)
 </head>
 <body>
 <header class="barra"><div class="envoltura">
-  <a class="marca" href="#/">La Arena <span>· Mi panel</span></a>
+  <a class="marca" href="/" title="Ir a mis aprendices">La Arena <span>· Mi panel</span></a>
   <nav class="pestanas" aria-label="Secciones">
     <a href="#/" id="tabMios">Mis aprendices</a>
     <a href="#/ranking" id="tabRank">Ranking</a>
@@ -134,6 +135,7 @@ table.rank tr.mio td{background:color-mix(in srgb,var(--girasol) 16%,var(--hoja)
 
 <script src="/config.js" onerror="window.ARENA=null"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="/cuenta.js?v=1"></script>
 <script>
 const COLORES = [['#3FAE8C','#2E8F72'],['#F2705E','#C9503F'],['#F2B33A','#D9952A'],['#5B8DEF','#3D6CCB'],['#9B7BEA','#7A5BD0'],['#E86FA6','#C44F86'],['#7BC86C','#58A649'],['#64748B','#475569'],['#6EC1F0','#4A9FD3'],['#F7871E','#D06A0E'],['#2F5A94','#22406E'],['#AEB8C6','#8D97A6'],['#C27C3E','#A0612A'],['#14A3A3','#0E8282'],['#8E2A4B','#6E1F3A'],['#5A5F6C','#4B4F5B'],['#D7263D','#B01C30']];
 const PERS = {curioso:'Curioso', bromista:'Bromista', valiente:'Valiente', timido:'Tímido', sabio:'Sabio'};
@@ -321,6 +323,7 @@ function ruta(){
   const { data } = await sb.auth.getSession();
   if (!data.session){ $('#app').innerHTML = '<div class="puerta"><div><strong>Entra a La Arena con Google para ver tu panel.</strong><br><a href="/">Ir a La Arena</a></div></div>'; return; }
   yo = data.session.user;
+  try { ArenaCuenta.montar({ sesion: data.session, sb, contenedor: document.querySelector('.barra .envoltura'), enPanel: true }); } catch (e) {}
   try { RET = Object.fromEntries(Object.entries(await (await fetch('/retratos/mapa.json')).json()).map(([n, u]) => [n, u.replace(/^\.\//, '/')])); } catch (e) {}
   try { await cargar(); } catch (e) { $('#app').innerHTML = '<div class="puerta"><div><strong>No pude cargar tus datos.</strong><br>Revisa tu internet y recarga.</div></div>'; return; }
   window.addEventListener('hashchange', ruta); ruta();
