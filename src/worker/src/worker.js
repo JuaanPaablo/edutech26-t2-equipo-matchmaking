@@ -71,8 +71,10 @@ async function api(req, env, ruta) {
 
   if (ruta === 'token') {
     // La persona y la voz salen del aprendiz guardado, no de lo que mande el navegador
-    const [a] = await supa(env, `aprendices?id=eq.${encodeURIComponent(b.aprendiz_id || '')}&owner=eq.${u.id}&select=nombre,personalidad,voz`);
+    const [a] = await supa(env, `aprendices?id=eq.${encodeURIComponent(b.aprendiz_id || '')}&owner=eq.${u.id}&select=id,nombre,personalidad,voz`);
     if (!a) return json({ error: 'Ese aprendiz no es tuyo.' }, 403);
+    // Se anota la sesión de entrenamiento (para el panel de seguimiento). Si falla, no frena la voz.
+    try { await supa(env, 'sesiones', { method: 'POST', body: JSON.stringify({ aprendiz_id: a.id, owner: u.id, tema, minutos: Math.max(1, Math.min(15, parseInt(b.minutos) || 3)) }) }); } catch (e) {}
     return json(await n8n(env, 'arena-token', { alumno: u.nombre, mascota: a.nombre, personalidad: a.personalidad, voz: a.voz, tema, minutos: b.minutos }, u.id));
   }
   if (ruta === 'turno') {
@@ -85,12 +87,10 @@ async function api(req, env, ruta) {
     const v = await n8n(env, 'arena-juez', { tema, a: A, b: B, turnos, arena: b.arena }, u.id);
     // Guardar la pelea y actualizar el Elo (con la clave secreta, en el servidor)
     try {
-      await supa(env, 'peleas', { method: 'POST', body: JSON.stringify({ owner: u.id, tema, a_id: A.id, b_id: B.id, turnos, susurros: { A: A.extra, B: B.extra }, kpis: { A: v.A && v.A.kpis, B: v.B && v.B.kpis }, total_a: v.A && v.A.total, total_b: v.B && v.B.total, ganador: v.ganador, juez: v }) });
-      if (v.ganador === 'A' || v.ganador === 'B') {
-        const [na, nb] = elo(A.elo, B.elo, v.ganador === 'A' ? 1 : 0);
-        await Promise.all([supa(env, `aprendices?id=eq.${A.id}`, { method: 'PATCH', body: JSON.stringify({ elo: na }) }), supa(env, `aprendices?id=eq.${B.id}`, { method: 'PATCH', body: JSON.stringify({ elo: nb }) })]);
-        v.elo = { A: [A.elo, na], B: [B.elo, nb] };
-      }
+      const [na, nb] = v.ganador === 'A' || v.ganador === 'B' ? elo(A.elo, B.elo, v.ganador === 'A' ? 1 : 0) : elo(A.elo, B.elo, 0.5);
+      await supa(env, 'peleas', { method: 'POST', body: JSON.stringify({ owner: u.id, tema, a_id: A.id, b_id: B.id, a_nombre: A.mascota, b_nombre: B.mascota, a_entrenador: A.alumno, b_entrenador: B.alumno, elo_a_antes: A.elo, elo_a_despues: na, elo_b_antes: B.elo, elo_b_despues: nb, turnos, susurros: { A: A.extra, B: B.extra }, kpis: { A: v.A && v.A.kpis, B: v.B && v.B.kpis }, total_a: v.A && v.A.total, total_b: v.B && v.B.total, ganador: v.ganador, juez: v }) });
+      await Promise.all([supa(env, `aprendices?id=eq.${A.id}`, { method: 'PATCH', body: JSON.stringify({ elo: na }) }), supa(env, `aprendices?id=eq.${B.id}`, { method: 'PATCH', body: JSON.stringify({ elo: nb }) })]);
+      v.elo = { A: [A.elo, na], B: [B.elo, nb] };
     } catch (e) { v.aviso = 'No se pudo guardar la pelea: ' + e.message; }
     return json(v);
   }
