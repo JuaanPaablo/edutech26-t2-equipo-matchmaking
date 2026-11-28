@@ -314,25 +314,65 @@
     const js = document.createElement('script'); js.src = '/cuenta.js?v=1'; js.onload = montar; document.head.appendChild(js);
   }
 
-  async function alEntrar(s) {
-    sesion = s; ocultarLogin();
-    const { data } = await sb.from('profiles').select('*').eq('id', s.user.id).maybeSingle();
-    perfil = data || { display_name: (s.user.user_metadata && s.user.user_metadata.full_name) || s.user.email };
-    if (!perfil.consent_at) { try { await sb.from('profiles').update({ consent_at: localStorage.getItem('arena-consent') || new Date().toISOString() }).eq('id', s.user.id); } catch (e) {} }
-    try { cuenta(s); } catch (e) {}
-    await cargarAprendices();
-    // «Mi panel» va dentro del menú de la cuenta (círculo de arriba a la derecha)
-    try { modo('inicio'); } catch (e) {}
+  /* ---------- «Entrando a tu cuenta…»: si ya hay sesión guardada, no se muestra la portada ---------- */
+  // Antes, al recargar con sesión iniciada, la portada quedaba encima varios segundos (mientras bajaba supabase-js,
+  // se confirmaba la sesión y cargaban los aprendices) y parecía que la app estaba congelada.
+  const claveSesion = 'sb-' + new URL(ARENA.supabaseUrl).hostname.split('.')[0] + '-auth-token';
+  const haySesionGuardada = (() => { try { return !!localStorage.getItem(claveSesion) || /[?&]code=/.test(location.search); } catch (e) { return false; } })();
+  function velo(on) {
+    let v = document.getElementById('entrandoArena');
+    if (!on) { if (v) { v.classList.add('fuera'); setTimeout(() => v.remove(), 300); } return; }
+    if (v) return;
+    v = document.createElement('div'); v.id = 'entrandoArena'; v.setAttribute('role', 'status');
+    v.innerHTML = '<b>Feynman</b><i></i><span>Entrando a tu cuenta…</span>';
+    const st = document.createElement('style');
+    st.textContent = `#entrandoArena{position:fixed;inset:0;z-index:110;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--papel);color:var(--tinta);transition:opacity .3s}
+#entrandoArena.fuera{opacity:0;pointer-events:none}
+#entrandoArena b{font:800 34px/1 var(--display);letter-spacing:-.02em}
+#entrandoArena span{font-size:15px;color:var(--tinta-2)}
+#entrandoArena i{width:28px;height:28px;border-radius:50%;border:3px solid var(--linea);border-top-color:var(--menta,#22A699);animation:ea-gira .8s linear infinite}
+@keyframes ea-gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#entrandoArena i{animation-duration:2.4s}}`;
+    document.head.appendChild(st); document.body.appendChild(v);
   }
 
-  const s = document.createElement('script');
-  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
-  s.onload = async () => {
+  let entrando = null; // evita que la app arranque dos veces (onAuthStateChange y getSession llegan casi juntos)
+  function alEntrar(s) {
+    if (entrando) return entrando;
+    entrando = (async () => {
+      sesion = s; ocultarLogin();
+      try {
+        const { data } = await sb.from('profiles').select('*').eq('id', s.user.id).maybeSingle();
+        perfil = data || { display_name: (s.user.user_metadata && s.user.user_metadata.full_name) || s.user.email };
+        if (!perfil.consent_at) { try { await sb.from('profiles').update({ consent_at: localStorage.getItem('arena-consent') || new Date().toISOString() }).eq('id', s.user.id); } catch (e) {} }
+      } catch (e) { perfil = { display_name: (s.user.user_metadata && s.user.user_metadata.full_name) || s.user.email }; }
+      try { cuenta(s); } catch (e) {}
+      try { await cargarAprendices(); } catch (e) {}
+      // «Mi panel» va dentro del menú de la cuenta (círculo de arriba a la derecha)
+      try { modo('inicio'); } catch (e) {}
+      velo(false);
+    })();
+    return entrando;
+  }
+  function sinSesion(msg) { sesion = null; entrando = null; velo(false); mostrarLogin(msg); }
+
+  if (haySesionGuardada) {
+    velo(true);
+    // Si en 10 s no se confirma la sesión (internet lento o sesión vencida), se muestra la portada
+    setTimeout(() => { if (!sesion) sinSesion(); }, 10000);
+  } else mostrarLogin();
+
+  // supabase-js servido desde nuestro dominio (sin la ida a jsdelivr); si falla, se usa el CDN
+  const cargarSupabase = (src, siFalla) => { const js = document.createElement('script'); js.src = src; js.onload = iniciar; js.onerror = siFalla; document.head.appendChild(js); };
+  async function iniciar() {
     sb = window.supabase.createClient(ARENA.supabaseUrl, ARENA.supabaseKey, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce' } });
-    sb.auth.onAuthStateChange((ev, ses) => { if (ses && (!sesion || ses.access_token !== sesion.access_token)) { const nuevo = !sesion; sesion = ses; if (nuevo) alEntrar(ses); } if (!ses) { sesion = null; mostrarLogin(); } });
+    sb.auth.onAuthStateChange((ev, ses) => {
+      if (ses) { if (sesion && ses.access_token !== sesion.access_token) sesion = ses; else if (!sesion) alEntrar(ses); }
+      else if (ev === 'SIGNED_OUT' || !haySesionGuardada) sinSesion();
+    });
     const { data } = await sb.auth.getSession();
-    if (data.session) alEntrar(data.session); else mostrarLogin();
-  };
-  s.onerror = () => mostrarLogin('No pude cargar el inicio de sesión. Revisa tu internet.');
-  mostrarLogin(); document.head.appendChild(s);
+    if (data.session) alEntrar(data.session); else sinSesion();
+  }
+  cargarSupabase('/vendor/supabase/supabase.js?v=2.49.4', () =>
+    cargarSupabase('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js', () => sinSesion('No pude cargar el inicio de sesión. Revisa tu internet.')));
 })();
