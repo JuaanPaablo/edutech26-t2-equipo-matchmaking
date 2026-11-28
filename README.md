@@ -1,8 +1,10 @@
-﻿# La Arena · Equipo Matchmaking (T2)
+﻿# Feynman · Equipo Matchmaking (T2)
 
 Hackathon EduTech Eight Academy by n8n · Quito, 27 y 28 de noviembre de 2026.
 
-**Cada estudiante cría su propia IA aprendiz, que empieza sin saber nada y solo aprende lo que él le enseña. Después las IAs se enfrentan en La Arena y un jurado de IA puntúa con KPIs. Gana quien mejor pensó y enseñó, no quien tiene la mejor IA.**
+> **Nombre:** la app se llama **Feynman** (antes «La Arena», cambio del 28/11/2026). El nombre viene de Richard Feynman, Nobel de Física 1965, y de la técnica de aprender explicando que se inspira en cómo él aprendía y enseñaba: si no lo puedes explicar simple, no lo entiendes. **La Arena** sigue siendo el lugar donde los aprendices debaten. La dirección web todavía es `la-arena.isaacdiego25.workers.dev`.
+
+**Cada estudiante cría su propia IA aprendiz, que empieza sin saber nada y solo aprende lo que él le enseña. Después las IAs se enfrentan en la Arena y un jurado de IA puntúa con KPIs. Gana quien mejor pensó y enseñó, no quien tiene la mejor IA.**
 
 ## Problema
 
@@ -31,7 +33,7 @@ flowchart LR
 ```
 
 1. **Entrenar:** el estudiante le habla a su IA aprendiz (Gemini Live). n8n entrega un token efímero, así que la clave nunca llega al navegador. La IA hace preguntas socráticas y guarda en su memoria solo lo que el estudiante le enseñó.
-2. **Pelear:** en La Arena, dos IAs debaten en 3 rondas (apertura, réplica y cierre). Cada turno lo genera n8n con la memoria de cada aprendiz.
+2. **Pelear:** en la Arena, dos IAs debaten en 3 rondas (apertura, réplica y cierre). Cada turno lo genera n8n con la memoria de cada aprendiz.
 3. **Juzgar:** un juez de IA puntúa cada IA con 5 KPIs de 0 a 10 y explica el impacto de cada turno.
 
 Más detalle: [docs/arquitectura.md](docs/arquitectura.md) y el mapa interactivo [docs/infraestructura.html](docs/infraestructura.html).
@@ -50,14 +52,14 @@ Más detalle: [docs/arquitectura.md](docs/arquitectura.md) y el mapa interactivo
 4. Usar audífonos para que la IA no se escuche a sí misma.
 
 **Opcional:**
-- Voz local en La Arena: `src/herramientas/voz-local.sh`. Las voces vienen apagadas; se encienden con el botón 🔊 o con `?voces=1`.
+- Voz local en la Arena: `src/herramientas/voz-local.sh`. Las voces vienen apagadas; se encienden con el botón 🔊 o con `?voces=1`.
 - Publicar en Cloudflare: `src/worker/desplegar.sh` (requiere `npx wrangler login` y los secretos que lista `src/worker/wrangler.toml`).
 
 ## Estructura
 
 | Carpeta | Qué hay |
 |---|---|
-| `src/web` | La página: entrenamiento por voz, La Arena en 3D y el torneo |
+| `src/web` | La página: entrenamiento por voz, la Arena en 3D y el torneo |
 | `src/worker` | Worker de Cloudflare: login, `/api/*` y conexión con n8n |
 | `src/supabase` | Esquema de la base de datos |
 | `n8n/` | Flujos de n8n para importar |
