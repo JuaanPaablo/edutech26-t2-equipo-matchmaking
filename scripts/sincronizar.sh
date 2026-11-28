@@ -14,5 +14,6 @@ cp "$ORIGEN/supabase/schema.sql" "$REPO/src/supabase/"
 cp "$ORIGEN/"{voz-local.sh,prueba_ws.py} "$REPO/src/herramientas/"
 cp "$ORIGEN/flujo-pixel-gemini-live.json" "$REPO/n8n/la-arena-mascota.json"
 [ -f "$REPO/../INFRAESTRUCTURA.html" ] && cp "$REPO/../INFRAESTRUCTURA.html" "$REPO/docs/infraestructura.html"
+mkdir -p "$REPO/docs/pitch"; [ -f "$REPO/../pitch/slides.html" ] && cp "$REPO/../pitch/slides.html" "$REPO/docs/pitch/slides.html"
 # El Worker publica la copia de src/web que hace desplegar.sh en public/: esa copia no se versiona.
 echo "Listo. Revisa: git -C \"$REPO\" status"

@@ -8,3 +8,4 @@ src/worker/public/
 .dev.vars*
 __pycache__/
 *.pyc
+scripts/.vigilar.log
